@@ -1,0 +1,22 @@
+import assert from 'node:assert/strict';
+import Module from 'manifold-3d';
+import * as T from 'three';
+import {sketchPrimitive,cloneSketch,sketchBounds,samplePath,splitSketchSegment,smoothNode,sketchSection} from './src/sketch-geometry.mjs';
+import {initializeGenerators,buildParametricGeometry} from './src/parametric.mjs';
+import {serializeObject,deserializeObject,retessellate,buildGroup} from './src/model.mjs';
+import {STLExporter} from 'three/addons/exporters/STLExporter.js';
+const kernel=await Module();kernel.setup();initializeGenerators(kernel,{});
+const rectangle=()=>sketchPrimitive('rectangle',0,0,40,30),circle=()=>sketchPrimitive('circle',10,5,20,20);
+const meshFor=(document,depth=10)=>buildParametricGeometry('sketch',{document,depth,segments:64});
+function closed(g){const edges=new Map();for(let i=0;i<g.index.count;i+=3)for(let j=0;j<3;j++){const key=[g.index.getX(i+j),g.index.getX(i+(j+1)%3)].sort((a,b)=>a-b).join(':');edges.set(key,(edges.get(key)||0)+1)}assert([...edges.values()].every(n=>n===2))}
+const r=meshFor([rectangle()]);assert(Math.abs(r.stats.volumeMm3-12000)<.01);closed(r.geometry);
+const hole=meshFor([{id:'hole',operation:'subtract',children:[rectangle(),circle()]}]);assert(hole.stats.volumeMm3>8800&&hole.stats.volumeMm3<8900);closed(hole.geometry);
+const intersection=meshFor([{operation:'intersect',children:[rectangle(),circle()]}]);assert(intersection.stats.volumeMm3>3100&&intersection.stats.volumeMm3<3200);closed(intersection.geometry);
+const union=meshFor([{operation:'union',children:[rectangle(),circle()]}]);assert(Math.abs(union.stats.volumeMm3-12000)<.01);
+const line={id:'line',name:'Line',closed:false,stroke:2,nodes:[{x:0,y:0},{x:30,y:0},{x:30,y:20}]};const l=meshFor([line]);closed(l.geometry);assert(l.stats.volumeMm3>950);
+smoothNode(line,1);const curve=meshFor([line]);closed(curve.geometry);const a=samplePath(line,128);splitSketchSegment(line,0);const b=samplePath(line,128);assert.deepEqual(a[0],b[0]);assert.deepEqual(a.at(-1),b.at(-1));closed(meshFor([line]).geometry);
+const object=new T.Mesh(hole.geometry);object.userData={parametric:{kind:'sketch',params:hole.params,stats:hole.stats},color:'#aaaaaa'};const restored=deserializeObject(serializeObject(object));assert.deepEqual(restored.userData.parametric.params.document,hole.params.document);const detailed=retessellate(restored,128);closed(detailed.geometry);
+const basic=new T.Mesh(new T.BoxGeometry(5,5,5));basic.userData={color:'#aaaaaa'};closed(buildGroup([object,basic],'union').geometry);
+const stl=new STLExporter().parse(object,{binary:true});assert(stl.byteLength>84);
+assert.throws(()=>meshFor([]));assert.throws(()=>meshFor([rectangle()],0));assert.throws(()=>meshFor([{operation:'subtract',children:[rectangle(),rectangle()]}]));
+console.log('Sketch rectangle, circle, cutout, union, intersection, open strokes, curves, segment split, save/restore, retessellation, 3D union, binary STL and invalid input checks passed.');

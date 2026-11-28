@@ -1,0 +1,18 @@
+import assert from 'node:assert/strict';
+import Module from 'manifold-3d';
+import * as T from 'three';
+import {initializeGenerators,generatorDefaults,buildParametricGeometry} from './src/parametric.mjs';
+import {buildGroup,serializeObject,deserializeObject,groupSources} from './src/model.mjs';
+import {primitiveGeometry} from './src/shapes.mjs';
+const engine=await Module();engine.setup();initializeGenerators(engine,{});
+const result=buildParametricGeometry('human',generatorDefaults('human',32));
+const human=new T.Mesh(result.geometry);human.userData.parametric={kind:'human',params:result.params,stats:result.stats};
+const cone=new T.Mesh(primitiveGeometry('Cone',48));cone.position.z=10;
+const hole=new T.Mesh(primitiveGeometry('Rectangle'));hole.position.set(2.13,0,15.25);hole.rotation.set(.13,.21,.31);hole.userData.hole=true;
+const cut=buildGroup([cone,hole],'union');
+const restored=deserializeObject(serializeObject(cut));restored.rotation.y=.3;restored.position.x=2;restored.scale.set(1.2,.9,1.1);
+const combined=buildGroup([restored,human],'union');
+const g=combined.geometry,mesh=new engine.Mesh({numProp:3,vertProperties:new Float32Array(g.attributes.position.array),triVerts:new Uint32Array(g.index.array)});
+mesh.merge();const solid=new engine.Manifold(mesh);assert.equal(solid.status(),'NoError');assert.ok(solid.volume()>0);solid.delete();
+assert.equal(groupSources(combined).length,2);
+console.log('Previously cut cone, rectangular hole, transformed saved group and human combine successfully.');

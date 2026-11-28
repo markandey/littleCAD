@@ -1,0 +1,19 @@
+{
+  "id": "./",
+  "name": "littleCAD — 3D Design Studio",
+  "short_name": "littleCAD",
+  "description": "Local 3D design with text, parametric makers and STL export. Works offline after the first online visit.",
+  "lang": "en",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
+  "background_color": "#fff3e9",
+  "theme_color": "#fff3e9",
+  "categories": ["productivity", "utilities"],
+  "icons": [
+    {"src": "./icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "./icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "./icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}

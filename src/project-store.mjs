@@ -1,0 +1,30 @@
+import {cleanTitle,titleKey,uniqueTitle,generateProjectName} from './project-names.mjs';
+export function newProjectId(random=globalThis.crypto){if(typeof random.randomUUID==='function')return random.randomUUID();const bytes=new Uint8Array(16);random.getRandomValues(bytes);bytes[6]=(bytes[6]&15)|64;bytes[8]=(bytes[8]&63)|128;const hex=Array.from(bytes,b=>b.toString(16).padStart(2,'0')).join('');return hex.slice(0,8)+'-'+hex.slice(8,12)+'-'+hex.slice(12,16)+'-'+hex.slice(16,20)+'-'+hex.slice(20)}
+export class ProjectRepository{
+ constructor(factory=globalThis.indexedDB,name='formforge-project-library'){this.factory=factory;this.name=name;this.connection=null}
+ async open(){if(this.connection)return this.connection;if(!this.factory)throw Error('This browser cannot save projects locally.');this.connection=new Promise((resolve,reject)=>{const request=this.factory.open(this.name,1);request.onupgradeneeded=()=>{const db=request.result;const projects=db.createObjectStore('projects',{keyPath:'id'});projects.createIndex('titleKey','titleKey',{unique:true});projects.createIndex('updatedAt','updatedAt');db.createObjectStore('models',{keyPath:'projectId'});db.createObjectStore('meta',{keyPath:'key'})};request.onerror=()=>reject(request.error);request.onblocked=()=>reject(Error('Close older littleCAD tabs to finish opening the project library.'));request.onsuccess=()=>{const db=request.result;db.onversionchange=()=>{db.close();this.connection=null};resolve(db)}}).catch(error=>{this.connection=null;throw error});return this.connection}
+ async read(store,key){const db=await this.open();return new Promise((resolve,reject)=>{const request=db.transaction(store).objectStore(store).get(key);request.onsuccess=()=>resolve(request.result);request.onerror=()=>reject(request.error)})}
+ async list({deleted=false}={}){const db=await this.open();return new Promise((resolve,reject)=>{const request=db.transaction('projects').objectStore('projects').getAll();request.onsuccess=()=>resolve(request.result.filter(p=>!!p.deletedAt===deleted).sort((a,b)=>b.updatedAt-a.updatedAt));request.onerror=()=>reject(request.error)})}
+ async get(id){const db=await this.open();return new Promise((resolve,reject)=>{const tx=db.transaction(['projects','models']),metadata=tx.objectStore('projects').get(id),model=tx.objectStore('models').get(id);tx.oncomplete=()=>metadata.result&&model.result?resolve({...metadata.result,data:model.result.data}):reject(Error('This project could not be found.'));tx.onerror=()=>reject(tx.error);tx.onabort=()=>reject(tx.error)})}
+ async activeId(){return (await this.read('meta','activeProjectId'))?.value||null}
+ async legacyMigrated(){return !!(await this.read('meta','legacyMigrated'))?.value}
+ async activate(id){const db=await this.open();return new Promise((resolve,reject)=>{const tx=db.transaction('meta','readwrite');tx.objectStore('meta').put({key:'activeProjectId',value:id});tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error);tx.onabort=()=>reject(tx.error)})}
+ async updateThumbnail(id,revision,thumbnail){const db=await this.open();return new Promise((resolve,reject)=>{const tx=db.transaction('projects','readwrite'),store=tx.objectStore('projects'),request=store.get(id);let updated=false;request.onsuccess=()=>{const row=request.result;if(row&&row.revision===revision){store.put({...row,thumbnail});updated=true}};tx.oncomplete=()=>resolve(updated);tx.onerror=()=>reject(tx.error);tx.onabort=()=>reject(tx.error)})}
+ async setDeleted(id,deleted=true){const db=await this.open();return new Promise((resolve,reject)=>{const tx=db.transaction(['projects','meta'],'readwrite'),store=tx.objectStore('projects'),request=store.get(id);request.onsuccess=()=>{const row=request.result;if(!row){tx.abort();return}store.put({...row,deletedAt:deleted?Date.now():null,revision:row.revision+1});if(deleted){const active=tx.objectStore('meta').get('activeProjectId');active.onsuccess=()=>{if(active.result?.value===id)tx.objectStore('meta').delete('activeProjectId')}}};tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error);tx.onabort=()=>reject(tx.error||Error('Project could not be found.'))})}
+ async save({id=newProjectId(),data,thumbnail,expectedRevision,makeActive=true,migration=false}){
+  const db=await this.open();return new Promise((resolve,reject)=>{
+   const tx=db.transaction(['projects','models','meta'],'readwrite'),projects=tx.objectStore('projects'),models=tx.objectStore('models'),meta=tx.objectStore('meta');let result,failure;
+   tx.oncomplete=()=>resolve(result);tx.onerror=()=>reject(failure||tx.error||Error('Could not save the project.'));tx.onabort=()=>reject(failure||tx.error||Error('Could not save the project.'));
+   const all=projects.getAll(),flag=meta.get('legacyMigrated');let rows,migrated;const finish=()=>{if(!rows||migrated===undefined)return;
+    const existing=rows.find(p=>p.id===id);
+    if(existing?.deletedAt){failure=Error('This project is in Trash. Restore it from the project library before editing.');tx.abort();return}
+    if(migration&&migrated){result=existing||null;return}
+    if(expectedRevision!==undefined&&existing&&existing.revision!==expectedRevision){failure=Error('Another tab has updated this project. Export your current work before reopening it.');tx.abort();return}
+    const titles=rows.filter(p=>p.id!==id).map(p=>p.title),title=uniqueTitle(cleanTitle(data.title)||generateProjectName(titles),titles),now=Date.now();
+    result={id,title,titleKey:titleKey(title),createdAt:existing?.createdAt||now,updatedAt:Math.max(now,(existing?.updatedAt||0)+1),revision:(existing?.revision||0)+1,objectCount:data.objects.length,thumbnail:thumbnail===undefined?(existing?.thumbnail||null):thumbnail,units:data.settings?.units||'mm'};
+    projects.put(result);models.put({projectId:id,data:{...data,title}});if(makeActive)meta.put({key:'activeProjectId',value:id});if(migration)meta.put({key:'legacyMigrated',value:true});
+   };
+   all.onsuccess=()=>{rows=all.result;finish()};flag.onsuccess=()=>{migrated=!!flag.result?.value;finish()};
+  })
+ }
+}

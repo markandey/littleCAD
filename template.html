@@ -1,0 +1,666 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>littleCAD — 3D Studio</title><meta name="application-name" content="littleCAD"><meta name="theme-color" content="#fff3e9"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="littleCAD"><meta name="description" content="A local 3D design studio with offline support, editable text, parametric containers and STL export."><link rel="canonical" href="https://littlecad.markandey-gpt.chatgpt.site/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="littleCAD">
+<meta property="og:title" content="littleCAD — 3D Studio">
+<meta property="og:description" content="A local 3D design studio with offline support, editable text, parametric containers and STL export.">
+<meta property="og:url" content="https://littlecad.markandey-gpt.chatgpt.site/">
+<meta property="og:image" content="https://littlecad.markandey-gpt.chatgpt.site/og-image.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="A green long-neck dinosaur on the littleCAD workplane beside the shape library.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="littleCAD — 3D Studio">
+<meta name="twitter:description" content="A local 3D design studio with offline support, editable text, parametric containers and STL export.">
+<meta name="twitter:image" content="https://littlecad.markandey-gpt.chatgpt.site/og-image.png">
+<meta name="twitter:image:alt" content="A green long-neck dinosaur on the littleCAD workplane beside the shape library.">
+<script type="application/ld+json">{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "littleCAD",
+  "url": "https://littlecad.markandey-gpt.chatgpt.site/",
+  "applicationCategory": "DesignApplication",
+  "operatingSystem": "Any",
+  "description": "A local 3D design studio with offline support, editable text, parametric containers and STL export.",
+  "image": "https://littlecad.markandey-gpt.chatgpt.site/og-image.png"
+}</script>
+<link rel="manifest" href="./manifest.webmanifest" crossorigin="use-credentials"><link rel="icon" href="./icons/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="./icons/apple-touch-icon.png"><style>
+[hidden]{display:none!important}:root{font-family:Inter,ui-sans-serif,system-ui,sans-serif;color:var(--text);background:var(--bg);font-size:13px;--line:#354044;--muted:#91a3a6;--accent:var(--accent)}*{box-sizing:border-box}body{margin:0;overflow:hidden}button,input,select{font:inherit}button{cursor:pointer;color:inherit;background:var(--raised);border:1px solid var(--line);border-radius:7px;padding:8px 10px;transition:background .15s}button:hover{background:#435147}button.active{background:var(--accent);color:var(--ink);border-color:var(--accent)}button:disabled{opacity:.3;cursor:default}.primary{background:var(--accent);color:var(--ink);border:0;font-weight:700}header{height:64px;display:flex;align-items:center;padding:0 22px;border-bottom:1px solid var(--line);gap:20px}.brand{margin:0;font-size:21px;font-weight:750;letter-spacing:-1px}.brand span{color:var(--accent)}.sub{color:var(--muted);font-size:11px;letter-spacing:1.4px;text-transform:uppercase}.spacer{flex:1}.offline{font-size:11px;color:var(--accent);padding:5px 8px;border:1px solid #607346;border-radius:20px}#title{background:transparent;color:var(--text);border:0;width:170px}.toolbar{height:52px;display:flex;align-items:center;gap:6px;padding:7px 18px;border-bottom:1px solid var(--line)}.sep{height:23px;width:1px;background:var(--line);margin:0 7px}.layout{display:grid;grid-template-columns:210px 1fr 270px;height:calc(100vh - 150px)}aside{background:var(--panel);overflow:auto;padding:20px 16px}.left{border-right:1px solid var(--line)}.right{border-left:1px solid var(--line)}h2{font-size:11px;text-transform:uppercase;letter-spacing:1.8px;color:var(--muted);margin:0 0 15px}h3{font-size:12px;font-weight:600;margin:20px 0 10px}.shapes{display:grid;grid-template-columns:1fr 1fr;gap:8px}.shape{height:88px;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:6px;background:var(--raised);border-color:#364247;font-size:11px}.shape svg{width:36px;height:36px;stroke:#e0edce;stroke-width:1.3;fill:#94b586}.hint{color:var(--muted);font-size:11px;line-height:1.7}.left section{border-bottom:1px solid var(--line);padding-bottom:20px;margin-bottom:20px}#viewport{position:relative;min-width:0;background:var(--canvas);overflow:hidden}canvas{display:block;touch-action:none}.viewbar{position:absolute;top:16px;left:16px;display:flex;gap:4px}.viewbar button{color:#35443d;background:#fafcf7e8;border-color:#ccd4ca;box-shadow:0 2px 6px #273b3a12}.viewbar button.active{background:#d3edac}.viewlabel{position:absolute;bottom:18px;left:20px;color:#566971;font-size:11px;letter-spacing:2px}.navhelp{position:absolute;bottom:18px;right:20px;color:#60727a;font-size:10px;line-height:1.6;text-align:right}.badge{position:absolute;top:66px;left:16px;background:#fffdf4;color:#45533d;border:1px solid #d7dfcc;padding:8px 12px;border-radius:7px;font-size:11px;max-width:350px}.fields{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}.field label{display:block;font-size:10px;color:var(--muted);margin:0 0 5px}input[type=number],input[type=text],select{background:var(--input);color:var(--text);border:1px solid var(--line);border-radius:5px;padding:8px;width:100%;min-width:0}input[type=color]{width:30px;height:29px;padding:0;border:0;background:transparent}.switches{display:flex;gap:7px}.switches button{flex:1}.hole{background:repeating-linear-gradient(135deg,#344047,#344047 5px,#4a555b 5px,#4a555b 9px)}.item{display:flex;gap:6px;align-items:center;border:1px solid transparent;padding:7px 5px;border-radius:6px;margin-bottom:3px}.item.selected{background:var(--raised);border-color:#7b955d}.item .name{flex:1;cursor:pointer;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.item button{border:0;padding:3px 5px;background:transparent;font-size:11px}.dot{width:8px;height:8px;border-radius:3px;background:#c4db9a}.item.hidden{opacity:.5}.footer{height:34px;background:var(--bg);display:flex;align-items:center;padding:0 18px;gap:15px;color:#9baea7;font-size:11px;border-top:1px solid var(--line)}.footer select{width:83px;padding:3px}.footer label{display:flex;gap:6px;align-items:center}#toast{position:fixed;bottom:52px;left:50%;transform:translateX(-50%);padding:12px 20px;background:#1e2e29;color:white;border-radius:9px;box-shadow:0 4px 24px #0003;z-index:10;display:none}dialog{background:var(--panel);color:var(--text);border:1px solid #54615b;border-radius:14px;max-width:560px;padding:26px;line-height:1.7}dialog::backdrop{background:#08121199}kbd{background:#354347;border-radius:4px;padding:2px 5px}.measurement{z-index:4;position:absolute;background:#1b2d26;color:#e2ffae;border-radius:5px;padding:6px 9px;pointer-events:none;display:none;font-variant-numeric:tabular-nums}.smallbtn{padding:5px 8px;font-size:11px}.save-status{font-size:10px;color:var(--muted);white-space:nowrap}.save-status.save-error{color:#ffb59e}.project-transition{position:fixed;inset:0;display:grid;place-items:center;background:#10191cc9;z-index:9999}.project-transition>div{background:#203029;border:1px solid #617251;border-radius:12px;padding:22px;box-shadow:0 12px 50px #0005}#projectsDialog{width:920px;max-width:94vw;max-height:88vh;padding:24px}.library-heading{display:flex;justify-content:space-between;align-items:start}.library-heading h2{color:var(--accent);margin-bottom:5px}.library-heading p{margin:0}.library-tools{display:grid;grid-template-columns:1fr 160px auto;gap:9px;margin:16px 0}.library-tools input{width:100%}#projectsGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px}.project-card{background:var(--raised);border:1px solid #46564d;border-radius:10px;overflow:hidden;padding-bottom:12px}.project-card.current{border-color:#b5d67a}.project-preview{position:relative;overflow:hidden;height:150px;background:var(--canvas);color:#566971;display:grid;place-items:center;font-size:12px}.project-preview img{position:absolute;inset:0;display:block;min-width:0;min-height:0;width:100%;height:100%;object-fit:cover}.project-card h3{margin:12px 12px 3px;overflow-wrap:anywhere}.project-card p{margin:0 12px 10px}.project-card button{margin:0 12px}.project-card.current button{opacity:.7}#importPreview{display:grid;grid-template-columns:220px 1fr;gap:16px;align-items:center;background:#2a3b2d;border:1px solid #7d9863;border-radius:10px;padding:12px;margin-bottom:16px}#importPreview img{width:220px;max-height:150px;object-fit:contain;background:var(--canvas);border-radius:7px}#importPreview h3{margin:0}@media(max-width:1250px){header .sub{display:none}}@media(max-width:700px){.library-tools{grid-template-columns:1fr 1fr}.library-tools input{grid-column:1/-1}#importPreview{grid-template-columns:1fr}#importPreview img{width:100%}.save-status{display:none}} .generator-grid{display:grid;gap:7px}.generator-grid button{display:flex;align-items:center;gap:12px;padding:10px;background:var(--raised);border-color:#52634a;text-align:left}.generator-grid b{font-size:23px;line-height:1;width:28px;color:var(--accent)}.generator-grid span{font-size:12px}.generator-fields{display:grid;grid-template-columns:1fr 1fr;gap:13px}.generator-fields .wide{grid-column:1/-1}.generator-fields label{display:block;font-size:11px;color:var(--muted);margin-bottom:5px}.generator-fields textarea{width:100%;min-height:74px;background:var(--input);color:var(--text);border:1px solid var(--line);border-radius:5px;padding:9px;font:inherit}.generator-error{color:#ffb59e;font-size:12px;min-height:20px}#generatorDialog{width:560px} .curve-card{border:1px solid #435548;border-radius:8px;padding:10px;margin-top:15px}.curve-card h3{margin:0 0 7px}.curve-card input{width:90px}.footer{overflow-x:auto;white-space:nowrap}.footer #status{max-width:170px;overflow:hidden;text-overflow:ellipsis}.footer select{width:90px}.footer #units{width:70px} .group-card{padding:13px 10px;border:1px solid #506044;background:var(--panel);border-radius:10px;margin-bottom:18px}.group-card .switches button{padding:7px 5px;font-size:11px}.group-card p{margin:9px 0}.group-card .error{color:#ffb59e}.item input{accent-color:var(--accent);margin:0;width:13px;flex-shrink:0}.toolbar{overflow-x:auto;white-space:nowrap;flex-shrink:0}.stats{color:#8fa09a;font-size:11px;margin-top:12px}@media(max-width:1050px){.layout{grid-template-columns:170px 1fr 235px}aside{padding:15px 10px}.sub,.offline{display:none}.toolbar button{font-size:11px;padding:8px}.navhelp{display:none}}@media(max-width:760px){.layout{grid-template-columns:125px 1fr 205px}.brand{font-size:16px}header{gap:8px;padding:0 10px}header button{font-size:11px}.toolbar{overflow:auto;padding:6px;white-space:nowrap}.shape{height:65px}.viewbar{flex-wrap:wrap;max-width:170px}.footer{padding:0 5px;gap:7px}#title{width:105px}}
+
+:root{--bg:#fff3e9;--panel:#fffaf5;--raised:#f8dfce;--input:#ffffff;--text:#513328;--muted:#80594b;--line:#be9885;--accent:#af4927;--ink:#ffffff;--canvas:#f6e8dd;--floor:#c7b3a3;--danger:#a51d36}
+body{background:var(--bg);color:var(--text)}:root{color:var(--text);background:var(--bg)}button:hover,button.hover{background:var(--raised);border-color:var(--accent)}button.active{background:var(--accent);color:var(--ink)}.primary:hover{background:var(--accent);filter:brightness(1.08)}h2,.stats,.footer,.hint,.generator-fields label{color:var(--muted)}.generator-grid button,.group-card,.curve-card,.project-card,.project-transition>div,#importPreview{border-color:var(--line);background:var(--panel)}.generator-grid b,.library-heading h2,dialog h2{color:var(--accent)!important}.footer{background:var(--bg)}.shape svg{stroke:var(--text);fill:var(--accent)}.item input{accent-color:var(--accent)}.project-card.current{border-color:var(--accent)}#themeSelect{width:145px;font-size:11px;padding:6px}.sub{display:none}.library-tools{grid-template-columns:1fr 135px auto auto}.project-card button.project-trash{font-size:10px;margin:8px 12px 0;display:block}:root{--library-width:210px}.layout{--left-size:var(--library-width);--right-size:270px;grid-template-columns:var(--left-size) minmax(0,1fr) var(--right-size)}.layout.left-collapsed{--left-size:0px}.layout.right-collapsed{--right-size:0px}.layout.left-collapsed>.left,.layout.right-collapsed>.right{visibility:hidden;padding:0;border:0;overflow:hidden}.panel-toggle{position:absolute;top:112px;z-index:5;border-radius:0 8px 8px 0;font-size:24px;padding:4px 9px;line-height:1.2;box-shadow:0 2px 8px #0002}.left-toggle{left:0}.right-toggle{right:0;border-radius:8px 0 0 8px}#selectionTool{position:absolute;z-index:6;display:flex;align-items:start;gap:5px;pointer-events:auto}#selectionMode{border-radius:50%;width:42px;height:42px;font-size:23px;padding:4px;background:var(--panel);color:var(--accent);border:2px solid var(--accent);box-shadow:0 4px 15px #0004}#selectionModes{display:flex;flex-direction:column;gap:4px;background:var(--panel);padding:5px;border:1px solid var(--line);border-radius:9px;box-shadow:0 6px 20px #0003}#selectionModes button{white-space:nowrap;text-align:left}.align-cube{display:block;width:100%;max-height:190px}.align-cube path{fill:none;stroke:var(--line);stroke-width:2}.align-cube .cube-top{fill:var(--accent);fill-opacity:.23}.align-cube .cube-left{fill:var(--accent);fill-opacity:.07}.align-cube .cube-right{fill:var(--accent);fill-opacity:.13}.align-cube text{fill:var(--muted);font-size:10px;text-anchor:middle;pointer-events:none}.align-dot{fill:var(--panel);stroke:var(--accent);stroke-width:2;cursor:pointer}.align-dot:hover,.align-dot.highlight,.align-dot:focus{fill:var(--accent);stroke:var(--text);outline:none}.align-dot[aria-disabled=true]{opacity:.3;cursor:default}#printerPreset{margin-top:5px}#printerPresetInfo a{color:var(--accent)}
+@media(max-width:1050px){:root{--library-width:170px}.layout{--right-size:245px}header{gap:10px;padding:0 12px}#themeSelect{width:125px}.navhelp{display:none}}@media(max-width:760px){:root{--library-width:135px}.layout{--right-size:225px}#themeSelect{width:95px}header{gap:6px}.library-tools{grid-template-columns:1fr 1fr}.library-tools input{grid-column:1/-1}#title{width:100px}.save-status{display:none}}
+
+.expanded-makers{padding:4px 0}.expanded-makers summary{cursor:pointer;color:var(--accent);padding:6px 0;font-size:12px}.expanded-makers[open] summary{margin-bottom:6px}#alignmentFeedback{min-height:20px}
+.save-status.save-error,.generator-error,.group-card .error,#workspaceError{color:var(--danger,#ffb59e)!important}
+#selectionModes{display:flex;flex-direction:row;gap:2px;padding:3px;border-radius:10px;background:var(--panel);box-shadow:0 3px 12px #0003}#selectionModes button{padding:0;width:33px;height:33px;font-size:20px;line-height:1;text-align:center;border:1px solid transparent;border-radius:7px}#selectionModes button:hover{border-color:var(--accent)}.align-cube{max-height:220px}.cube-face{fill:var(--accent);fill-opacity:.13;stroke:var(--line);stroke-width:1.5}.align-cube .face-label{font-size:11px;fill:var(--text);font-weight:600}.align-cube .axis-label{font-weight:700;font-size:12px}.align-cube .rail{stroke-width:2}.align-cube .axis-x{stroke:#c64e67}.align-cube .axis-y{stroke:#278b83}.align-cube .axis-z{stroke:#6979cd}.align-cube text.axis-x{fill:#c64e67;stroke:none}.align-cube text.axis-y{fill:#278b83;stroke:none}.align-cube text.axis-z{fill:#6979cd;stroke:none}.align-cube .cube-face{stroke:var(--line)}.align-view-note{margin:0 0 8px;font-size:10px}
+.handle-value{position:absolute;left:0;top:0;z-index:5;pointer-events:none;user-select:none;white-space:nowrap;border:1px solid var(--line);border-left:3px solid var(--axis);border-radius:5px;background:var(--panel);color:var(--text);padding:2px 5px;font:600 11px/1.35 system-ui;font-variant-numeric:tabular-nums}.axis-X{--axis:#d95552}.axis-Y{--axis:#539b50}.axis-Z{--axis:#4f80cf}.snap-readout{position:absolute;pointer-events:none;z-index:8;max-width:265px;padding:7px 10px;background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:7px;box-shadow:0 3px 12px #0002;font-size:11px;font-variant-numeric:tabular-nums;line-height:1.6}.snap-readout.snapped{border-color:var(--accent)}
+#recipeDialog{width:min(520px,94vw);max-height:90dvh;overflow:auto}#recipeDialog textarea{display:block;width:100%;min-height:135px;resize:vertical;background:var(--input);color:var(--text);border:1px solid var(--line);border-radius:7px;padding:10px;font:13px/1.5 monospace}#recipeDialog details{margin:10px 0 16px}#recipeDialog summary{cursor:pointer;color:var(--muted)}#recipeDialog label{display:block;margin-bottom:4px}#recipeStatus{min-height:1em;overflow-wrap:anywhere}#recipeDetails{border-top:1px solid var(--line);padding-top:14px}#recipeDetails>summary{font-weight:650;color:var(--text)}#recipeDetails label{margin-top:12px}#recipeDialog #aiDescription{min-height:64px;font:inherit}#aiPhoto{max-width:100%}#aiImageTools,#aiProviders{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:10px 0}#aiThumb{max-width:84px;max-height:64px;border-radius:5px}#aiProviders a{color:var(--text);background:var(--raised);border:1px solid var(--line);padding:6px 12px;border-radius:7px;text-decoration:none}#aiStatus:empty{display:none}.ai-heading{display:flex;align-items:center;justify-content:space-between}.ai-heading h2{margin:0}.ai-heading button{font-size:22px;line-height:1}.ai-image-choice{margin:12px 0}#aiFirst .switches,#aiSecond .switches{margin-top:16px}#aiTextChoice label{margin-top:12px}#aiFirst h3,#aiSecond h3{font-size:16px}
+.workspace-bar{height:52px;padding:0 12px;gap:8px;white-space:nowrap;overflow-x:auto;scrollbar-width:thin}
+.workspace-bar>*{flex-shrink:0}.workspace-bar .edit-tools{display:flex;align-items:center;gap:4px}.workspace-bar .sep{margin:0 3px}
+.layout{height:calc(100vh - 86px);height:calc(100dvh - 86px)}
+#projectMenu{position:fixed;top:0;left:0;right:auto;bottom:auto;height:auto;max-height:var(--menu-room,80vh);overflow:auto;z-index:1000;margin:0;padding:14px;width:244px;max-width:calc(100vw - 16px);background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:10px;box-shadow:0 8px 24px #0003}
+#projectMenu:not([hidden]){display:grid;gap:7px}#projectMenu label{display:grid;gap:4px;color:var(--muted)}#projectMenu #title{width:100%;padding:9px 10px;border:1px solid var(--muted);border-radius:3px;background:var(--panel);color:var(--text);box-shadow:none;cursor:text}#projectMenu #title:focus{outline:2px solid var(--accent);outline-offset:2px;border-color:var(--accent)}#projectNameHint{font-size:11px;color:var(--muted);margin:2px 0 7px}.theme-picker{display:inline-flex;align-items:center;gap:5px;color:var(--muted);font-size:11px}
+.theme-picker #themeSelect{width:auto;max-width:125px;background:var(--raised);color:var(--text);border:1px solid var(--line);border-radius:6px}
+#offlineNote{margin:20px 0 0;padding:9px 10px;border-left:3px solid var(--accent);border-radius:4px;background:var(--raised);color:var(--text);line-height:1.5}
+#guide{width:min(570px,94vw);max-height:85dvh;padding:0 20px 16px}
+.guide-head{position:sticky;top:0;background:var(--panel);display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+.guide-head h2{margin:0;color:var(--text);letter-spacing:0;text-transform:none;font-size:18px}
+#guide kbd{background:var(--raised);color:var(--text);border:1px solid var(--line);white-space:nowrap}
+#guide details{border-bottom:1px solid var(--line);padding:8px 0}#guide summary{cursor:pointer;font-weight:650}#guide details p{margin:8px 0}
+@media(max-width:800px){.workspace-bar{gap:5px;padding:0 6px}.workspace-bar .edit-tools button{padding:6px}.workspace-bar .save-status{display:none}}
+.maker-tile{position:relative}.maker-gear{position:absolute;top:4px;right:5px;color:var(--text);font:14px/1 system-ui;pointer-events:none}
+
+.workspace-bar button:has(.ui-icon),.viewbar button:has(.ui-icon){display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.ui-icon,.shape svg.library-icon,.shape svg.gear-icon{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.ui-icon{width:18px;height:18px;flex:none}.menu-caret{width:14px;height:12px;fill:currentColor;margin-left:2px}
+.shape svg.library-icon{width:36px;height:36px;color:var(--text);stroke-width:1.6}.shape svg.gear-icon{width:13px;height:13px;display:block}
+#rightPanel .inspector-card{border:1px solid var(--line);border-radius:10px;background:var(--panel);padding:12px 10px;margin:0 0 10px;min-width:0}
+.inspector-card>h3:first-child{margin:0 0 8px}.inspector-card .fields{grid-template-columns:repeat(3,minmax(0,1fr))}.inspector-card .fields input,.inspector-card #objectName{max-width:100%;min-width:0}
+#shapeLibrary>summary{cursor:pointer;color:var(--muted);font-size:11px;font-weight:700;letter-spacing:1.8px;text-transform:uppercase;padding:5px 0}
+#shapeLibrary[open]>summary{margin-bottom:10px}#shapeLibrary>summary::marker{color:var(--accent)}
+.workspace-bar>.brand-tools{margin-inline-end:clamp(8px,1vw,16px)}
+.scene-actions{display:flex;flex-wrap:wrap;gap:8px;padding-block-end:8px}
+@media(max-width:600px){
+ .viewbar{max-width:calc(100% - 16px);left:8px;overflow-x:auto}
+ .viewbar button{flex:none}
+}
+#roundCard label{display:block;color:var(--muted);margin-top:7px}#roundCard select,#roundCard input{width:100%;margin-top:3px}
+.group-types{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3px;padding:3px;background:var(--raised);border:1px solid var(--line);border-radius:9px}
+.group-types button{display:grid;justify-items:center;align-content:center;gap:4px;padding:6px 1px;font-size:11px;background:transparent;border:2px solid transparent;border-radius:6px;color:var(--text)}
+.group-types button:hover{background:var(--panel)}.group-types button.active{background:var(--panel);border-color:var(--accent);color:var(--text);font-weight:700}
+.group-types svg{width:36px;height:32px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linejoin:round}
+.group-types .bundle-front{fill:var(--panel)}.group-types .group-result{fill:var(--accent);fill-opacity:.55}
+#groupFeedback:empty{display:none}
+.brand .cad-mark{height:24px;width:20px;vertical-align:-5px;margin-right:6px}.cad-mark{fill:var(--accent)}
+#projectMenuName{max-width:clamp(95px,15vw,205px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.about-link{color:var(--text);padding:7px;text-align:center}.about-link:hover{color:var(--accent)}
+#aboutPage{width:min(400px,90vw)}#aboutPage .cad-mark{height:42px;width:34px}#aboutHeading{font-size:22px;letter-spacing:0;text-transform:none;color:var(--text);margin:8px 0}
+@media (width < 1000px){
+ .edit-tools .edit-label{display:none}
+ .workspace-bar .edit-tools button{width:36px;height:36px;padding:0}
+}
+.workspace-bar{--bar-pad:12px;--bar-gap:8px}
+@media(max-width:800px){.workspace-bar{--bar-pad:6px;--bar-gap:5px}}
+@media(width > 600px){body:has(.layout:not(.left-collapsed)) .workspace-bar>.brand-tools{width:calc(var(--library-width) - var(--bar-pad) - var(--bar-gap));margin-inline-end:0}}
+#morePanel:not([popover]){display:flex;align-items:center;gap:var(--bar-gap)}
+#moreToggle{position:sticky;right:0;z-index:2}
+#morePanel[popover]{position:fixed;inset:50px 2px auto auto;margin:0;background:var(--panel);color:var(--text);width:min(190px,calc(100vw - 4px));padding:4px;border:1px solid var(--line);border-radius:7px;white-space:normal}
+#morePanel:popover-open{display:grid;gap:4px}#morePanel[popover] .theme-picker{display:grid}#morePanel[popover] select{min-width:0;max-width:100%}#morePanel[popover] button{padding:5px 2px}
+#patternPanel summary{cursor:pointer;font-weight:700}#patternPanel label:not([hidden]){display:flex;align-items:center;justify-content:space-between;gap:6px;margin:8px 0}#patternPanel input[type=number],#patternPanel select{width:40%}#patternPanel .pattern-check{justify-content:flex-start}.pattern-modes{display:flex;gap:3px;margin:12px 0}.pattern-modes button{flex:1}.pattern-modes svg{display:block;margin:0 auto 3px}.pattern-modes [aria-pressed=true]{background:var(--accent);color:var(--on-accent,#fff)}
+#roundCard summary,#chamferCard summary{font-weight:700;cursor:pointer}#chamferCard>label{display:block;margin:10px 0 4px}#chamferCard>select,#chamferCard>input{width:100%}.bevel-profile{display:flex;align-items:center;gap:8px;font-size:.85em;margin:8px 0}
+#edgePicker{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:3;overflow:hidden}#edgePicker line{stroke-linecap:round}#edgePicker .edge-target{stroke:transparent;stroke-width:13;pointer-events:stroke;cursor:pointer}#edgePicker g:hover .edge-guide{stroke:#f19829;stroke-width:4}
+.brand-tools{display:flex;align-items:center;gap:6px;flex:none}.brand-tools .brand{margin:0}#openShare{display:grid;place-items:center;padding:5px}#shareDialog{width:min(420px,calc(100vw - 24px))}.share-heading,.share-url{display:flex;align-items:center;gap:8px}.share-heading{justify-content:space-between}.share-heading h2{margin:0}#shareDialog label{display:block;margin:14px 0 5px;font-weight:600}.share-url input{min-width:0;flex:1}#shareText{width:100%;font:inherit;background:var(--raised);color:var(--text);border:1px solid var(--line);border-radius:6px;padding:8px;resize:vertical}#shareTargets{display:flex;gap:6px;flex-wrap:wrap;margin-top:16px}#shareTargets a{padding:7px 10px;background:var(--raised);border:1px solid var(--line);color:var(--text);border-radius:6px;text-decoration:none}#shareStatus{margin-left:8px}.workspace-bar>.brand-tools{min-width:max-content}
+#alignGap{border-top:1px solid var(--line);padding:10px 0;margin-top:8px}#gapDistance{display:block;width:100%;margin:5px 0}#gapDistance::-webkit-inner-spin-button{opacity:1}
+
+.snap-cues{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:2;color:var(--accent);overflow:hidden}.snap-cues line,.snap-cues circle{stroke:currentColor;stroke-width:2.5;fill:none}.snap-cues .center{stroke-dasharray:1 6;stroke-linecap:round}.snap-cues .boundary{stroke-dasharray:8 4}.snap-face-flash{fill:currentColor;animation:snap-face-pulse 550ms ease-out forwards}@keyframes snap-face-pulse{from{opacity:1}to{opacity:0}}.snap-readout strong,[data-snap-handles~="X"] .handle-value.axis-X,[data-snap-handles~="Y"] .handle-value.axis-Y,[data-snap-handles~="Z"] .handle-value.axis-Z{font-weight:800;color:var(--accent);background:var(--panel)}
+#stlExportDialog{width:min(420px,calc(100vw - 24px))}#stlDetail{border:0;margin:16px 0;padding:0}#stlDetail label{display:block;border:1px solid var(--line);border-radius:7px;padding:12px;margin-top:8px;cursor:pointer}#stlDetail label:has(input:checked){border-color:var(--accent)}#stlDetail .hint{display:block;margin-left:22px}#stlDownload{width:100%}
+
+#morePanel.all-controls{width:min(300px,calc(100vw - 16px));max-height:calc(100dvh - 64px);overflow:auto;padding:12px;gap:8px}
+#morePanel.all-controls #projectMenu{display:grid!important;position:static;width:auto;max-width:none;max-height:none;overflow:visible;margin:0;padding:0 0 10px;border:0;border-bottom:1px solid var(--line);border-radius:0;box-shadow:none;gap:7px;order:-3}
+#morePanel.all-controls #openShare{order:-2;display:flex;align-items:center;justify-content:center;gap:8px;width:100%}
+#morePanel.all-controls #openShare:after{content:'Share littleCAD'}
+#morePanel.all-controls .edit-tools{order:-1;display:grid;grid-template-columns:1fr 1fr;gap:7px}
+#morePanel.all-controls .edit-tools .sep{display:none}
+#morePanel.all-controls .edit-tools button{display:flex;width:100%;min-width:0;height:auto;min-height:44px;padding:10px 8px;justify-content:flex-start;gap:8px;white-space:normal}
+#morePanel.all-controls .edit-tools{grid-template-columns:repeat(2,minmax(0,1fr))}
+#morePanel.all-controls .edit-tools .edit-label{min-width:0;overflow-wrap:anywhere}
+#morePanel.all-controls .edit-label{display:inline}
+#morePanel.all-controls #redo:after{content:'Redo'}
+#morePanel.all-controls button{padding:9px;min-height:38px}
+#morePanel.all-controls .save-status{display:block;text-align:center;order:5}
+@media(max-width:600px){body .workspace-bar>.brand-tools{width:auto;flex:none}.workspace-bar{overflow:visible}.workspace-bar #moreToggle{margin-left:auto}.workspace-bar>.spacer{flex:1}}
+
+#phoneTabs,.phone-settings-heading{display:none}
+@media(max-width:600px){
+ :root{--phone-bar-height:calc(58px + env(safe-area-inset-bottom,0px))}
+ .workspace-bar{height:50px}
+ .layout,.layout.left-collapsed,.layout.right-collapsed{height:calc(100dvh - 50px - var(--phone-bar-height));grid-template-columns:minmax(0,1fr)}
+ .layout>.left,.layout>.right{position:fixed;inset:50px 0 var(--phone-bar-height);width:100%;z-index:7;border:0;padding:20px;overscroll-behavior:contain}
+ .layout.left-collapsed>.left,.layout.right-collapsed>.right{visibility:hidden;padding:0}
+ .panel-toggle{display:none}
+ #phoneTabs{position:fixed;bottom:0;left:0;right:0;height:var(--phone-bar-height);padding:5px 6px calc(5px + env(safe-area-inset-bottom,0px));display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;background:var(--panel);border-top:1px solid var(--line);z-index:8}
+ #phoneTabs button{min-height:44px;padding:6px 2px;border:0;border-radius:6px;background:transparent;font-size:12px}
+ #phoneTabs button[aria-pressed=true]{background:var(--raised);color:var(--accent);font-weight:700}
+ .footer{display:none}
+ body[data-mobile-page=settings] .footer{position:fixed;inset:50px 0 var(--phone-bar-height);height:auto;display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:20px;padding:24px 20px;background:var(--panel);overflow:auto;z-index:7;font-size:14px}
+ .phone-settings-heading{display:block;margin:0;font-size:16px;color:var(--text);letter-spacing:0;text-transform:none}
+ .footer .spacer{display:none}.footer label{justify-content:space-between;min-height:44px}.footer select{width:140px;padding:10px}.footer #status{font-size:12px}.footer #workspaceSettings{min-height:44px}
+ #toast{bottom:calc(var(--phone-bar-height) + 12px)}
+ .viewbar{max-width:calc(100% - 16px);left:8px;gap:3px;flex-wrap:wrap}.viewbar button{padding:7px}
+}
+#sceneObjects{margin-bottom:20px!important}#sceneObjects #objects{max-height:30vh;overflow:auto}#sceneObjects .scene-actions{display:flex;gap:6px;flex-wrap:wrap}
+
+#inspectorPreview{display:none}
+@media(max-width:600px){
+ #phoneTabs{grid-template-columns:1fr 1fr 1fr 44px}
+ #phoneTabs button:last-child{display:flex;align-items:center;justify-content:center}
+ #inspectorPreview{display:block;position:sticky;top:-20px;z-index:2;background:var(--panel);padding:10px 0 8px;margin:0 0 16px;border-bottom:1px solid var(--line)}
+ .preview-heading{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}.preview-heading button{min-height:32px;padding:5px 12px}
+ #inspectorPreviewCanvas{height:clamp(130px,25dvh,220px);width:100%;overflow:hidden;border:1px solid var(--line);border-radius:8px;touch-action:none}
+ #inspectorPreviewCanvas svg{display:block}
+ #inspectorPreview p{margin:5px 0 0;color:var(--muted);font-size:11px}
+}
+.mobile-library-heading{display:none}
+@media(max-width:600px){.mobile-library-heading{display:block}#shapeLibrary>summary{display:none}}
+
+@media(max-width:600px){
+ .layout{width:100%;min-width:0;overflow:hidden}
+ .layout>.left,.layout>.right,body[data-mobile-page=settings] .footer{width:auto;max-width:100%;min-width:0;overflow-x:hidden;overflow-y:auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));overflow-wrap:anywhere}
+ #inspector,#singleTransforms,#sceneObjects,#shapeLibrary,#inspectorPreview,#inspectorPreviewCanvas,.inspector-card{min-width:0;max-width:100%}
+ #inspectorPreview{top:-20px}
+ #inspectorPreviewCanvas{contain:inline-size}
+ #inspectorPreviewCanvas canvas,#inspectorPreviewCanvas svg{max-width:100%;display:block}
+ #rightPanel .fields{grid-template-columns:repeat(3,minmax(0,1fr))}
+ #rightPanel .fields>*,#rightPanel .switches>*,#rightPanel .group-types>*,#leftPanel .shapes>*{min-width:0;max-width:100%}
+ #rightPanel .switches{flex-wrap:wrap}
+ #rightPanel .switches button{flex:1 1 85px;white-space:normal;overflow-wrap:anywhere}
+ #rightPanel button,#workspaceControls button{white-space:normal;max-width:100%;overflow-wrap:anywhere}
+ #rightPanel input,#rightPanel select,#workspaceControls input,#workspaceControls select,#morePanel input,#morePanel select{min-width:0;max-width:100%;font-size:16px}
+ #rightPanel input:not([type=checkbox]):not([type=color]){width:100%}
+ #rightPanel label,#rightPanel summary,#rightPanel .hint,#rightPanel .stats{overflow-wrap:anywhere}
+ #workspaceControls label{min-width:0;flex-wrap:wrap}
+ #workspaceControls select{max-width:100%;flex:0 1 140px}
+ #phoneTabs{grid-template-columns:repeat(3,minmax(0,1fr)) 44px;max-width:100%}
+ #phoneTabs button{min-width:0}
+}
+body[data-mobile-page=inspector] #selectionTool,body[data-mobile-page=inspector] .handle-value{display:none!important}
+body:has(#rightPanel:focus-within) #selectionTool,body:has(#rightPanel:focus-within) .handle-value{display:none!important}
+#rightPanel:focus{outline:none}
+#arrangePanel label{display:block;margin-top:8px;color:var(--muted)}#arrangePanel .fields{grid-template-columns:repeat(2,minmax(0,1fr))}#applyArrangement{width:100%}
+#arrangePanel .arrange-gaps{min-width:0;margin:12px 0 0;padding:0;border:0}#arrangePanel .arrange-gaps legend{padding:0;color:var(--muted)}#arrangePanel .arrange-gaps label{margin-top:4px;white-space:nowrap}#arrangePanel .arrange-gaps input{display:block;margin-top:4px}
+#selectionModes button{display:flex;align-items:center;justify-content:center}#selectionModes .transform-icon{display:block;width:22px;height:22px;flex:none;pointer-events:none}
+
+#selectionTool{align-items:center!important;gap:0!important;background:var(--panel);border:1px solid var(--line);border-radius:10px;box-shadow:0 3px 12px #0003}
+#selectionTool #selectionModes{border:0;box-shadow:none}
+#selectionTool>.transform-toolbar-grip,#selectionTool>.transform-toolbar-dock{display:flex;align-items:center;justify-content:center;width:28px;height:38px;padding:3px;border:0;background:transparent;color:var(--muted)}
+#selectionTool>.transform-toolbar-grip{cursor:grab;touch-action:none}
+#selectionTool>.transform-toolbar-grip:active{cursor:grabbing}
+#unifiedHandles{position:absolute;inset:0;pointer-events:none;z-index:6}
+.unified-handle{position:absolute;transform:translate(-50%,-50%);width:32px;height:32px;padding:0;border:0;border-radius:4px;background:transparent!important;box-shadow:none!important;color:var(--handle-color);pointer-events:auto;touch-action:none;cursor:grab}
+.unified-handle:focus-visible{outline:2px dashed var(--handle-color);outline-offset:3px}
+.unified-handle.dragging{cursor:grabbing}
+@media(pointer:coarse){.unified-handle{width:40px;height:40px}}
+body:has(#rightPanel:focus-within) #unifiedHandles{display:none}
+
+#generatorDialog{max-height:90dvh;overflow:auto}#generatorPreviewCanvas{height:240px;width:100%;border:1px solid var(--border);border-radius:12px;overflow:hidden;background:rgba(128,128,128,.06)}#generatorPreviewStatus{font-size:12px;margin:6px 0 12px}.maker-tile{position:relative}#generatorFields{min-width:0}#generatorFields input,#generatorFields select{min-width:0;max-width:100%}
+
+#sketchDialog{width:min(1400px,98vw);max-width:98vw;height:94dvh;max-height:94dvh;padding:0;overflow:hidden}#sketchDialog[open]{display:flex;flex-direction:column}.sketch-header{display:flex;align-items:center;justify-content:space-between;padding:16px 20px;border-bottom:1px solid var(--line)}.sketch-header h2{margin:0 0 4px}.sketch-header span{font-size:14px;opacity:.8}.sketch-toolbar,.sketch-options,.sketch-buttons{display:flex;gap:6px;flex-wrap:wrap}.sketch-toolbar{padding:10px 16px;border-bottom:1px solid var(--line)}.sketch-toolbar button,.sketch-buttons button,.sketch-options button{padding:8px 10px;font-size:14px}.sketch-toolbar [aria-pressed="true"]{background:var(--accent);color:var(--ink)}.sketch-body{display:grid;grid-template-columns:minmax(0,1fr) 300px;flex:1;min-height:0}.sketch-drawing{display:flex;flex-direction:column;min-width:0;min-height:0}.sketch-options{padding:10px;align-items:center;font-size:14px}.sketch-options label{display:flex;align-items:center;gap:4px}.sketch-options input[type=checkbox],#skLayers input{width:auto}.sketch-options select{width:auto;padding:6px}.sketch-options span{margin-left:auto;font-variant-numeric:tabular-nums}#skCanvas{width:100%;flex:1;min-height:200px;background:var(--bg);touch-action:none;cursor:crosshair}.sketch-hint{font-size:14px;line-height:1.5;opacity:.8;margin:8px 10px}.sketch-properties{overflow:auto;border-left:1px solid var(--line);padding:12px}.sketch-properties section{border:1px solid var(--line);border-radius:12px;margin-bottom:12px;padding:12px}.sketch-properties h3{font-size:15px;margin:0 0 10px}.sketch-fields{display:grid;grid-template-columns:1fr 1fr;gap:10px}.sketch-fields label{font-size:14px;min-width:0}.sketch-fields input,.sketch-fields select{width:100%;min-width:0;font-size:15px;padding:8px}.sketch-fields+.sketch-buttons{margin-top:10px}.sketch-name{display:block;font-size:14px;margin-bottom:10px}.sketch-name input{display:block;width:100%;min-width:0;padding:8px;margin-top:4px}#skLayers{max-height:150px;overflow:auto;margin-bottom:10px}#skLayers label{display:flex;gap:8px;font-size:14px;padding:5px;align-items:center}#skPreview{height:240px;overflow:hidden;border-radius:8px;background:#ffffff16}.sketch-footer{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:12px 18px;border-top:1px solid var(--line)}.sketch-footer p{margin:0;font-size:14px}.sketch-footer button{flex-shrink:0}#sketchDialog [hidden]{display:none!important}@media(max-width:750px){#sketchDialog{height:98dvh;max-height:98dvh}.sketch-body{display:block;overflow:auto}.sketch-drawing{height:56dvh}.sketch-properties{border-left:0;display:grid;grid-template-columns:1fr;overflow:visible}.sketch-header{padding:10px}.sketch-toolbar{max-height:120px;overflow:auto;padding:8px}.sketch-footer{padding:10px;flex-wrap:wrap}.sketch-footer button{width:100%}.sketch-options span{display:none}}
+/* Glass surfaces transmit the color behind them while diffusing visual detail. */
+:root[data-theme="glass"]{color-scheme:light}
+:root[data-theme="glass"] body{
+ background:
+  radial-gradient(ellipse at 8% 0%,#ffffff 0,transparent 28%),
+  radial-gradient(ellipse at 3% 64%,#adadad 0,transparent 48%),
+  radial-gradient(ellipse at 94% 17%,#aeaeae 0,transparent 42%),
+  radial-gradient(ellipse at 94% 85%,#bcbcbc 0,transparent 44%),
+  linear-gradient(145deg,#e9e9e9,#f9f9f9 52%,#cbcbcb);
+}
+:root[data-theme="glass"] .workspace-bar,
+:root[data-theme="glass"] #phoneTabs,
+:root[data-theme="glass"] .footer{
+ background:linear-gradient(150deg,rgba(255,255,255,.48),rgba(238,238,238,.25));
+ border-color:rgba(152,152,152,.48);
+ box-shadow:0 1px 0 rgba(255,255,255,.95) inset,0 5px 22px rgba(93,93,93,.09);
+ -webkit-backdrop-filter:blur(24px) saturate(0%);
+ backdrop-filter:blur(24px) saturate(0%);
+}
+/* A filtered header becomes a containing block and clips its fixed project menu. */
+:root[data-theme="glass"] .workspace-bar{-webkit-backdrop-filter:none;backdrop-filter:none}
+:root[data-theme="glass"] aside{
+ background:linear-gradient(145deg,rgba(255,255,255,.51),rgba(245,245,245,.30));
+ -webkit-backdrop-filter:blur(28px) saturate(0%);
+ backdrop-filter:blur(28px) saturate(0%);
+ box-shadow:inset -1px 0 rgba(255,255,255,.8),0 8px 28px rgba(84,84,84,.1);
+}
+:root[data-theme="glass"] .right{box-shadow:inset 1px 0 rgba(255,255,255,.8),0 8px 28px rgba(84,84,84,.1)}
+:root[data-theme="glass"] button:not(.unified-handle){
+ position:relative;overflow:hidden;
+ background:linear-gradient(160deg,rgba(255,255,255,.64),rgba(255,255,255,.21) 48%,rgba(229,229,229,.25));
+ border-color:rgba(255,255,255,.76);
+ border-radius:11px;
+ box-shadow:inset 0 1px 2px rgba(255,255,255,.94),inset 0 -1px 2px rgba(138,138,138,.22),0 3px 10px rgba(82,82,82,.15),0 0 0 1px rgba(101,101,101,.14);
+ transition:background .18s,border-color .18s,box-shadow .18s,transform .18s;
+}
+:root[data-theme="glass"] button:not(:disabled):not(.unified-handle):not(.active):not(.primary):not([aria-pressed="true"]):hover{
+ background:linear-gradient(155deg,rgba(255,255,255,.82),rgba(229,229,229,.42));
+ border-color:var(--accent);
+ box-shadow:inset 0 1px 0 #fff,0 5px 14px rgba(82,82,82,.19);
+}
+:root[data-theme="glass"] button:not(:disabled):not(.unified-handle):active{transform:translateY(1px)}
+:root[data-theme="glass"] button.active:not(.unified-handle),
+:root[data-theme="glass"] button[aria-pressed="true"]:not(.unified-handle),
+:root[data-theme="glass"] button.primary:not(.unified-handle){
+ background:linear-gradient(145deg,#454545,#303030);
+ color:#fff;border-color:#4f4f4f;
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.38),0 4px 12px rgba(78,78,78,.24);
+}
+:root[data-theme="glass"] button:disabled{opacity:.46}
+:root[data-theme="glass"] .shape,
+:root[data-theme="glass"] #rightPanel .inspector-card,
+:root[data-theme="glass"] .group-card,
+:root[data-theme="glass"] .curve-card,
+:root[data-theme="glass"] .project-card{
+ background:linear-gradient(155deg,rgba(255,255,255,.53),rgba(255,255,255,.14) 50%,rgba(237,237,237,.28));
+ border-color:rgba(255,255,255,.75);
+ border-radius:14px;
+ box-shadow:inset 0 1px 2px rgba(255,255,255,.9),inset 0 -1px 2px rgba(116,116,116,.14),0 5px 14px rgba(100,100,100,.13),0 0 0 1px rgba(101,101,101,.13);
+}
+:root[data-theme="glass"] .shape:hover{transform:translateY(-2px);box-shadow:inset 0 1px 0 #fff,0 9px 21px rgba(92,92,92,.18)}
+:root[data-theme="glass"] .shape svg.library-icon{color:#585858}
+:root[data-theme="glass"] .item.selected{border-color:var(--accent);background:rgba(226,226,226,.67)}
+:root[data-theme="glass"] #projectMenu,
+:root[data-theme="glass"] #morePanel:popover-open,
+:root[data-theme="glass"] #selectionModes,
+:root[data-theme="glass"] #selectionTool,
+:root[data-theme="glass"] dialog{
+ background:linear-gradient(145deg,rgba(253,253,253,.74),rgba(242,242,242,.57));
+ border-color:rgba(150,150,150,.64);
+ border-radius:16px;
+ box-shadow:inset 0 1px 0 #fff,0 18px 48px rgba(71,71,71,.22);
+ -webkit-backdrop-filter:blur(26px) saturate(0%);
+ backdrop-filter:blur(26px) saturate(0%);
+}
+:root[data-theme="glass"] dialog::backdrop{background:rgba(48,48,48,.19);-webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px)}
+:root[data-theme="glass"] .viewbar button{
+ -webkit-backdrop-filter:blur(16px) saturate(0%);backdrop-filter:blur(16px) saturate(0%);
+}
+@media(max-width:600px){
+ :root[data-theme="glass"] .layout>aside{background:linear-gradient(145deg,rgba(253,253,253,.65),rgba(239,239,239,.46))}
+}
+@media(prefers-reduced-transparency:reduce){
+ :root[data-theme="glass"] :is(aside,.workspace-bar,.footer,#phoneTabs,#projectMenu,#morePanel,dialog){background:#f3f3f3}
+ :root[data-theme="glass"] button:not(.primary):not(.active):not([aria-pressed="true"]):not(.unified-handle){background:#f7f7f7}
+}
+:root[data-theme="glass"] input:not([type=checkbox]):not([type=color]),
+:root[data-theme="glass"] select,
+:root[data-theme="glass"] textarea{
+ background:rgba(255,255,255,.69);color:var(--text);
+ border-color:var(--line);border-radius:9px;
+ box-shadow:inset 0 1px 3px rgba(86,86,86,.08);
+}
+:root[data-theme="glass"] :is(button,input,select,textarea,summary,a):focus-visible{outline:3px solid #686868;outline-offset:2px}
+:root[data-theme="glass"] .viewbar button{color:var(--text)}
+:root[data-theme="glass"] .viewbar button.active{color:#fff}
+:root[data-theme="glass"] .badge{background:rgba(254,254,254,.94);color:var(--text);border-color:var(--line);box-shadow:0 4px 18px rgba(79,79,79,.1)}
+:root[data-theme="glass"] #phoneTabs button{box-shadow:none;border-color:transparent}
+:root[data-theme="glass"] #phoneTabs button[aria-pressed=true]{color:var(--accent);background:rgba(227,227,227,.83)}
+:root[data-theme="glass"] .glass-drop{
+ position:absolute;width:14px;height:14px;border:1.5px solid rgba(112,112,112,.48);
+ border-radius:50%;pointer-events:none;z-index:1;
+ box-shadow:0 0 0 3px rgba(255,255,255,.24),inset 0 0 6px rgba(255,255,255,.72);
+ transform:translate(-50%,-50%) scale(.3);animation:glass-drop 680ms ease-out forwards;
+}
+@keyframes glass-drop{
+ 0%{opacity:.7;transform:translate(-50%,-50%) scale(.3)}
+ 60%{opacity:.45}
+ 100%{opacity:0;transform:translate(-50%,-50%) scale(5)}
+}
+@media(prefers-reduced-motion:reduce){
+ :root[data-theme="glass"] .glass-drop{display:none}
+ :root[data-theme="glass"] .shape,:root[data-theme="glass"] button{transition:none}
+}
+/* Preserve the viewport edge anchors instead of the ripple positioning. */
+:root[data-theme="glass"] button.panel-toggle{position:absolute;z-index:5;color:#303030;border:1px solid #909090;background:linear-gradient(145deg,rgba(255,255,255,.88),rgba(200,200,200,.72));}
+:root[data-theme="glass"] #moreToggle{position:sticky}
+/* Liquid lenses: an illuminated rim and a pointer-following reflection. */
+:root[data-theme="glass"] button:not(.unified-handle):not(.panel-toggle):not(.transform-toolbar-grip):not(.transform-toolbar-dock){
+ border-radius:16px;
+ box-shadow:inset 0 1px 2px rgba(255,255,255,.95),inset 1px 0 2px rgba(255,255,255,.55),inset 0 -2px 3px rgba(70,70,70,.16),0 2px 8px rgba(50,50,50,.12),0 0 0 1px rgba(90,90,90,.12);
+ transition:background .2s,border-color .2s,box-shadow .25s,scale .42s cubic-bezier(.18,1.65,.38,1);
+}
+:root[data-theme="glass"] button:not(.unified-handle):not(.panel-toggle):not(:disabled)::before{
+ content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:0;
+ background:radial-gradient(ellipse at var(--glass-x,50%) var(--glass-y,28%),rgba(255,255,255,.75),rgba(255,255,255,.22) 27%,transparent 67%);
+ box-shadow:inset 0 1px 2px rgba(255,255,255,.95),inset 0 -1px 3px rgba(255,255,255,.38);
+ transition:opacity .23s;
+}
+@media(hover:hover) and (pointer:fine){
+ :root[data-theme="glass"] button:not(.unified-handle):not(.panel-toggle):not(:disabled):hover::before{opacity:.55}
+ :root[data-theme="glass"] button:not(.unified-handle):not(.panel-toggle):not(:disabled):hover{scale:1.025}
+}
+:root[data-theme="glass"] button:not(.unified-handle):not(.panel-toggle):not(:disabled):active{scale:.95;transform:none;transition:scale .12s ease-out}
+:root[data-theme="glass"] button:not(.unified-handle):not(.panel-toggle):not(:disabled):active::before{opacity:.82}
+:root[data-theme="glass"] .glass-drop{
+ width:42px;height:42px;border:1px solid rgba(255,255,255,.9);border-radius:46% 54% 51% 49%;
+ background:radial-gradient(ellipse at 28% 23%,rgba(255,255,255,.9),rgba(255,255,255,.15) 25%,rgba(100,100,100,.08) 65%,rgba(255,255,255,.45) 95%);
+ box-shadow:inset 0 2px 3px rgba(255,255,255,.95),inset 0 -3px 5px rgba(40,40,40,.15),0 0 0 4px rgba(255,255,255,.16);
+ animation:glass-lens-wave 760ms cubic-bezier(.2,.75,.25,1) forwards;
+}
+@keyframes glass-lens-wave{
+ 0%{opacity:.9;transform:translate(-50%,-50%) scale(.22,.35);border-radius:48% 52% 46% 54%}
+ 22%{opacity:.8;transform:translate(-50%,-50%) scale(1.1,.85);border-radius:58% 42% 55% 45%}
+ 40%{opacity:.65;transform:translate(-50%,-50%) scale(.96,1.18);border-radius:44% 56% 45% 55%}
+ 65%{opacity:.42;transform:translate(-50%,-50%) scale(1.9,1.8);border-radius:50%}
+ 100%{opacity:0;transform:translate(-50%,-50%) scale(3.7);border-radius:50%}
+}
+/* Precision and toolbar anchors keep their established geometry. */
+:root[data-theme="glass"] #selectionTool button,:root[data-theme="glass"] #selectionTool button:hover,:root[data-theme="glass"] #selectionTool button:active{scale:1;transform:none}
+:root[data-theme="glass"] #selectionTool button::before{display:none}
+/* Keep selected controls legible even while the glossy effects are active. */
+:root[data-theme="glass"] button:is(.active,.primary,[aria-pressed="true"]):not(.unified-handle):not(:disabled):hover{
+ background:linear-gradient(145deg,#4b4b4b,#353535);color:#fff;border-color:#363636;
+}
+:root[data-theme="glass"] button:is(.active,.primary,[aria-pressed="true"]):not(.unified-handle):not(:disabled)::before{
+ background:radial-gradient(ellipse at var(--glass-x,50%) var(--glass-y,28%),rgba(255,255,255,.16),transparent 65%);
+ box-shadow:inset 0 1px 2px rgba(255,255,255,.3);
+}
+:root[data-theme="glass"] button:is(.active,.primary,[aria-pressed="true"]) .glass-drop{
+ background:transparent;border-color:rgba(255,255,255,.32);box-shadow:inset 0 1px 2px rgba(255,255,255,.14);
+}
+:root[data-theme="glass"] #phoneTabs button[aria-pressed="true"]{background:linear-gradient(145deg,#454545,#303030);color:#fff}
+@media(prefers-reduced-motion:reduce){
+ :root[data-theme="glass"] button{scale:1!important;transition:none!important}
+ :root[data-theme="glass"] button::before,:root[data-theme="glass"] .glass-drop{display:none}
+}
+/* Phone dialogs share one viewport-safe layout, including dynamically created makers. */
+@media (max-width: 600px), (max-height: 540px) and (pointer: coarse){
+ dialog:modal{
+  position:fixed;inset:auto;top:calc(var(--modal-viewport-top,0px) + max(8px,env(safe-area-inset-top)));left:max(8px,env(safe-area-inset-left));right:max(8px,env(safe-area-inset-right));margin:0 auto;
+  width:auto!important;max-width:100%!important;height:auto;max-height:calc(var(--modal-viewport-height,100dvh) - max(8px,env(safe-area-inset-top)) - max(8px,env(safe-area-inset-bottom)))!important;
+  padding:16px!important;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;scroll-padding-block:16px 80px;border-radius:16px;line-height:1.5;font-size:16px;overflow-wrap:anywhere;
+ }
+ dialog:modal :is(h2,h3){letter-spacing:normal;text-transform:none;font-size:18px;margin-bottom:10px}
+ dialog:modal :is(.hint,label,summary,.generator-fields label){font-size:14px;line-height:1.5}
+ dialog:modal :is(input:not([type=checkbox]):not([type=radio]):not([type=color]),select,textarea){font-size:16px!important;max-width:100%;min-width:0;min-height:44px}
+ dialog:modal :is(button,#aiProviders a,#shareTargets a){min-height:44px;min-width:44px;font-size:14px;white-space:normal;overflow-wrap:anywhere}
+ dialog:modal :is(.fields,.generator-fields,.library-tools,.switches,.share-url,.library-heading,.ai-heading,.share-heading)>*{min-width:0;max-width:100%}
+ dialog:modal .switches{flex-wrap:wrap;gap:8px}
+ dialog:modal .switches button{flex:1 1 120px}
+ dialog:modal .switches .primary{flex:1 1 100%}
+ dialog:modal :is(#aiFirst,#aiSecond)> .switches,
+ dialog:modal:is(#generatorDialog,#workspaceDialog)> .switches{position:sticky;bottom:-16px;z-index:2;padding:10px 0 8px;background:var(--panel);border-top:1px solid var(--line)}
+ dialog:modal :is(input[type=checkbox],input[type=radio]){width:18px;height:18px;vertical-align:middle;accent-color:var(--accent)}
+ dialog:modal :is(.ai-heading,.share-heading,.library-heading,.guide-head){position:sticky;top:-16px;z-index:3;background:var(--panel);padding:8px 0;gap:8px;align-items:center}
+ dialog:modal :is(.ai-heading,.share-heading,.library-heading,.guide-head) h2{margin:0}
+ dialog:modal .library-tools{grid-template-columns:repeat(2,minmax(0,1fr))}
+ dialog:modal .library-tools :is(input,select){grid-column:1/-1}
+ dialog:modal #projectsGrid{grid-template-columns:minmax(0,1fr)}
+ dialog:modal #importPreview{grid-template-columns:minmax(0,1fr)}
+ dialog:modal #importPreview img{width:100%;max-width:100%}
+ dialog:modal #generatorPreviewCanvas{height:clamp(125px,27dvh,220px)}
+ dialog:modal #generatorFields{grid-template-columns:repeat(2,minmax(0,1fr))}
+ dialog:modal #recipeInput{min-height:120px}
+ dialog:modal .share-url{flex-wrap:wrap}
+ dialog:modal .share-url input{flex:1 1 100%}
+ dialog:modal #shareTargets a{display:inline-flex;align-items:center;justify-content:center;flex:1 1 120px}
+ dialog:modal#sketchDialog{padding:0!important;height:calc(var(--modal-viewport-height,100dvh) - max(8px,env(safe-area-inset-top)) - max(8px,env(safe-area-inset-bottom)));overflow:hidden}
+ #sketchDialog .sketch-header{flex-shrink:0;height:auto;gap:8px;white-space:normal;padding:10px 12px}
+ #sketchDialog .sketch-header>div{min-width:0}
+ #sketchDialog .sketch-header span{font-size:12px}
+ #sketchDialog .sketch-toolbar{flex-shrink:0;flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;max-height:none}
+ #sketchDialog .sketch-toolbar button{flex:0 0 auto;white-space:nowrap}
+ #sketchDialog .sketch-body{display:block;flex:1;min-height:0;overflow:auto;overscroll-behavior:contain}
+ #sketchDialog .sketch-drawing{height:auto;min-height:260px}
+ #sketchDialog #skCanvas{flex:none;height:clamp(200px,38dvh,360px)}
+ #sketchDialog .sketch-properties{display:block;overflow:visible;padding:10px;border:0}
+ #sketchDialog .sketch-footer{flex-shrink:0;padding:8px 12px;gap:5px}
+ #sketchDialog .sketch-footer p{font-size:12px;max-height:2.8em;overflow:auto}
+ #sketchDialog .sketch-footer button{width:100%}
+}
+@media(max-width:360px){dialog:modal #generatorFields{grid-template-columns:minmax(0,1fr)}}
+/* Keep frequent editing controls visible in the phone's single top toolbar. */
+@media(max-width:600px){
+ .workspace-bar{gap:4px;padding-inline:6px;justify-content:space-between}
+ .workspace-bar>.brand-tools{margin-inline-end:0}
+ .workspace-bar>.spacer{display:none}
+ .workspace-bar>.edit-tools{flex:1 1 auto;min-width:0;justify-content:center;gap:4px}
+ .workspace-bar>.edit-tools .sep{display:none}
+ .workspace-bar>.edit-tools button,.workspace-bar>#moreToggle{width:44px;height:44px;min-width:0;flex:0 0 auto;padding:0}
+ .workspace-bar>.edit-tools .ui-icon{width:20px;height:20px}
+ .workspace-bar>#moreToggle{margin-left:0}
+}
+@media(max-width:410px){
+ .workspace-bar .brand{font-size:0;letter-spacing:0}
+ .workspace-bar .brand span{font-size:0}
+ .workspace-bar .brand .cad-mark{width:24px;height:29px;margin:0;vertical-align:middle}
+}
+@media(max-width:350px){
+ .workspace-bar{gap:3px;padding-inline:4px}
+ .workspace-bar>.edit-tools{gap:3px}
+ .workspace-bar>.edit-tools button,.workspace-bar>#moreToggle{width:40px;height:44px}
+}
+.utility-folder{grid-column:1/-1;min-width:0;border:1px solid var(--line);border-radius:10px;background:var(--panel)}
+.utility-folder>summary{display:flex;align-items:center;gap:7px;min-height:42px;padding:9px 8px;cursor:pointer;color:var(--text);font-weight:650;list-style:none}
+.utility-folder>summary::-webkit-details-marker{display:none}
+.utility-folder>summary::after{content:'';width:7px;height:7px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(-45deg);margin-left:2px}
+.utility-folder[open]>summary::after{transform:rotate(45deg)}
+.utility-folder>summary small{margin-left:auto;color:var(--muted);font-weight:400}
+.utility-folder .utility-grid{padding:0 5px 6px}
+.shape svg.utility-icon{stroke-linecap:round;stroke-linejoin:round;stroke-width:1.35}
+.shape svg.utility-icon .utility-face{fill:var(--accent);fill-opacity:.22}
+:root[data-theme="glass"] .utility-folder{background:rgba(255,255,255,.25);border-color:rgba(255,255,255,.75)}
+#splitJoinCard summary{cursor:pointer;font-weight:700}
+#splitJoinCard button{display:block;width:100%;margin-top:7px}
+#splitDialog{width:min(570px,94vw);max-height:88dvh;overflow:auto}
+#splitPreview{height:240px;overflow:hidden;background:var(--canvas);border:1px solid var(--line);border-radius:10px;margin-bottom:10px;touch-action:none}
+#splitDialog label{display:block;margin:8px 0;color:var(--muted)}
+#splitDialog label>input:not([type=checkbox]),#splitDialog label>select{display:block;margin-top:4px}
+#splitDialog .split-fields{grid-template-columns:repeat(2,minmax(0,1fr))}
+#splitSlider{width:100%;accent-color:var(--accent);margin:6px 0}
+#splitFit{width:100%}
+@media(max-width:600px){#splitPreview{height:240px}#splitDialog .switches:last-child{position:sticky;bottom:-16px;background:var(--panel);padding:8px 0;z-index:2}}
+#svgImportDialog{width:min(900px,94vw);max-width:94vw;max-height:90dvh;overflow:auto}
+#svgImportDialog>label,#svgImportDialog .image-fields label{display:block;color:var(--muted);font-size:14px}
+#svgImportDialog>label{margin-top:12px}
+#svgImportDialog select,#svgImportDialog .image-fields input:not([type=checkbox]){display:block;margin-top:5px}
+#svgImportDialog .image-fields{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+#svgImportDialog .image-check{display:flex!important;align-items:center;gap:7px}
+#svgImportDialog .image-check[hidden]{display:none!important}
+#svgImportDialog #svgCode{width:100%;font:inherit}
+#svgImportDialog #svgFilename{margin-left:8px;overflow-wrap:anywhere}
+.image-preview-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:12px 0}
+.image-preview-grid h3{margin:0 0 6px;font-size:14px}
+.image-stage{height:240px;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--canvas);display:grid;place-items:center;color:var(--muted);min-width:0}
+.image-stage img{width:100%;height:100%;object-fit:contain;min-width:0;min-height:0}
+.image-stage canvas,.image-stage svg{max-width:100%;display:block;touch-action:none}
+#imageWarnings{padding-left:20px;margin:6px 0}
+#imageEditCard button{width:100%}
+#svgImportDialog .image-actions{position:sticky;bottom:0;background:var(--panel);padding:10px 0;z-index:2}
+@media(max-width:600px){#svgImportDialog .image-fields{grid-template-columns:repeat(2,minmax(0,1fr))}.image-preview-grid{gap:6px}.image-stage{height:160px}.image-preview-grid h3{font-size:12px}}
+</style></head><body>
+<svg aria-hidden="true" width="0" height="0" style="position:absolute;pointer-events:none"><defs>
+<symbol id="littlecad-mark" viewBox="0 0 49 61"><path d="M2 16.8 27.7 1.3q1.1-.7 2.3 0l17 10.4q1.3.9 0 1.8L20.7 29q-1 .6-2 0L2 18.7q-1.4-.9 0-1.9Z"/><path d="m1 20.3 17.7 10.6v26.4L2.5 47.5Q1 46.6 1 45Z"/><path d="m21 52.3 8.3-5v-9.2q0-1.1 1-1.7l15.5-9.3q2-1.2 2 1.1v15.5q0 1.5-1.3 2.4L23 59.5q-2 1-2-1Z"/></symbol>
+<symbol id="lc-home" viewBox="0 0 24 24"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path d="M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></symbol>
+<symbol id="lc-undo" viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5a5.5 5.5 0 0 1-5.5 5.5H11"/></symbol>
+<symbol id="lc-redo" viewBox="0 0 24 24"><path d="m15 14 5-5-5-5"/><path d="M20 9H9.5A5.5 5.5 0 0 0 4 14.5A5.5 5.5 0 0 0 9.5 20H13"/></symbol>
+<symbol id="lc-project" viewBox="0 0 24 24"><path d="m6 14 1.5-2.9A2 2 0 0 1 9.24 10H20a2 2 0 0 1 1.94 2.5l-1.54 6a2 2 0 0 1-1.95 1.5H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3.9a2 2 0 0 1 1.69.9l.81 1.2a2 2 0 0 0 1.67.9H18a2 2 0 0 1 2 2v2"/></symbol>
+<symbol id="lc-measure" viewBox="0 0 24 24"><path d="M21.3 15.3a2.4 2.4 0 0 1 0 3.4l-2.6 2.6a2.4 2.4 0 0 1-3.4 0L2.7 8.7a2.41 2.41 0 0 1 0-3.4l2.6-2.6a2.41 2.41 0 0 1 3.4 0Z"/><path d="m14.5 12.5 2-2"/><path d="m11.5 9.5 2-2"/><path d="m8.5 6.5 2-2"/><path d="m17.5 15.5 2-2"/></symbol>
+<symbol id="lc-duplicate" viewBox="0 0 24 24"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></symbol>
+<symbol id="lc-delete" viewBox="0 0 24 24"><path d="M10 11v6"/><path d="M14 11v6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M3 6h18"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></symbol>
+<symbol id="lc-export" viewBox="0 0 24 24"><path d="M12 15V3"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/></symbol>
+<symbol id="lc-zoomIn" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" x2="16.65" y1="21" y2="16.65"/><line x1="11" x2="11" y1="8" y2="14"/><line x1="8" x2="14" y1="11" y2="11"/></symbol>
+<symbol id="lc-zoomOut" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" x2="16.65" y1="21" y2="16.65"/><line x1="8" x2="14" y1="11" y2="11"/></symbol>
+<symbol id="lc-box" viewBox="0 0 24 24"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></symbol>
+<symbol id="lc-container" viewBox="0 0 24 24"><path d="M12 22v-9"/><path d="M15.17 2.21a1.67 1.67 0 0 1 1.63 0L21 4.57a1.93 1.93 0 0 1 0 3.36L8.82 14.79a1.655 1.655 0 0 1-1.64 0L3 12.43a1.93 1.93 0 0 1 0-3.36z"/><path d="M20 13v3.87a2.06 2.06 0 0 1-1.11 1.83l-6 3.08a1.93 1.93 0 0 1-1.78 0l-6-3.08A2.06 2.06 0 0 1 4 16.87V13"/><path d="M21 12.43a1.93 1.93 0 0 0 0-3.36L8.83 2.2a1.64 1.64 0 0 0-1.63 0L3 4.57a1.93 1.93 0 0 0 0 3.36l12.18 6.86a1.636 1.636 0 0 0 1.63 0z"/></symbol>
+<symbol id="lc-cup" viewBox="0 0 24 24"><path d="M5.116 4.104A1 1 0 0 1 6.11 3h11.78a1 1 0 0 1 .994 1.105L17.19 20.21A2 2 0 0 1 15.2 22H8.8a2 2 0 0 1-2-1.79z"/><path d="M6 12a5 5 0 0 1 6 0 5 5 0 0 0 6 0"/></symbol>
+<symbol id="lc-torus" viewBox="0 0 24 24"><ellipse cx="12" cy="11" rx="3" ry="2"/><ellipse cx="12" cy="12.5" rx="10" ry="8.5"/></symbol>
+<symbol id="lc-gear" viewBox="0 0 24 24"><path d="M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915"/><circle cx="12" cy="12" r="3"/></symbol>
+</defs></svg><header class="workspace-bar"><div class="brand-tools"><h1 class="brand"><svg class="cad-mark" viewBox="0 0 49 61" aria-hidden="true"><use href="#littlecad-mark"/></svg>little<span>CAD</span></h1><button id="openShare" title="Share littleCAD" aria-label="Share littleCAD" aria-haspopup="dialog"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m8 11 8-5m-8 7 8 5"/><circle cx="5" cy="12" r="3"/><circle cx="18" cy="5" r="3"/><circle cx="18" cy="19" r="3"/></svg></button></div><button id="projectToggle" aria-controls="projectMenu" aria-expanded="false"><svg class="ui-icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#lc-project"/></svg><span id="projectMenuName">Untitled design</span><svg class="menu-caret" viewBox="0 0 16 12" aria-hidden="true"><path d="M1 2h14L8 10z"/></svg></button><div id="projectMenu" hidden><label>Project name<input id="title" aria-label="Project name" aria-describedby="projectNameHint" value="" placeholder="Project name" maxlength="100"></label><small id="projectNameHint">Click the name to edit</small><button id="newProject">New</button><button id="openProject">Open</button><button id="saveProject">Export project</button><a class="about-link" href="#about">About littleCAD</a></div><span id="saveStatus" class="save-status" role="status">Opening projects…</span><div class="edit-tools"><button id="undo" aria-label="Undo" title="Undo Ctrl+Z"><svg class="ui-icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#lc-undo"/></svg><span class="edit-label">Undo</span></button><button id="redo" title="Redo Ctrl+Shift+Z" aria-label="Redo"><svg class="ui-icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#lc-redo"/></svg></button><div class="sep"></div><button id="duplicate" aria-label="Duplicate" title="Duplicate (Ctrl+D)"><svg class="ui-icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#lc-duplicate"/></svg><span class="edit-label">Duplicate</span></button><button id="delete" aria-label="Delete" title="Delete"><svg class="ui-icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#lc-delete"/></svg><span class="edit-label">Delete</span></button><div class="sep"></div><button id="measure" aria-label="Measure" title="R · Measure"><svg class="ui-icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#lc-measure"/></svg><span class="edit-label">Measure</span></button></div><div class="spacer"></div><button id="moreToggle" popovertarget="morePanel" aria-label="More options" title="More options" hidden>•••</button><div id="morePanel"><button id="export" class="primary"><svg class="ui-icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#lc-export"/></svg> Export STL</button><button id="help">Guide</button><label class="theme-picker">Theme <select id="themeSelect" aria-label="App theme" title="Choose your workshop theme"></select></label></div></header>
+
+<div class="layout"><aside class="left" id="leftPanel"><section><h2 class="mobile-library-heading">Shape Library</h2><details id="shapeLibrary" open><summary>Shape Library</summary><div class="shapes" id="shapes"><button class="shape maker-tile" data-generator="text" title="3D text · Parametric maker"><svg aria-hidden="true" viewBox="0 0 40 40"><path fill-rule="evenodd" d="M4 32 13 7h7l9 25h-6l-2-6H12l-2 6Zm10-11h5l-2.5-8Z"/><path d="m23 7 4 2 9 23-5 2Z"/></svg><span>3D text</span><span class="maker-gear" aria-hidden="true"><svg class="gear-icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#lc-gear"/></svg></span></button><button class="shape maker-tile" data-generator="box" title="Box container · Parametric maker"><svg class="library-icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#lc-container"/></svg><span>Box container</span><span class="maker-gear" aria-hidden="true"><svg class="gear-icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#lc-gear"/></svg></span></button><button class="shape maker-tile" data-generator="cup" title="Cup / mug · Parametric maker"><svg class="library-icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#lc-cup"/></svg><span>Cup / mug</span><span class="maker-gear" aria-hidden="true"><svg class="gear-icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#lc-gear"/></svg></span></button><button class="shape maker-tile" data-generator="human" title="Human figure · Parametric maker"><svg aria-hidden="true" viewBox="0 0 40 40"><circle cx="20" cy="8" r="4.5"/><path d="m14 15-6 11 3 2 6-8-2 16h4l1-10 2 10h4l-3-16 6 8 3-2-6-11Z"/></svg><span>Human figure</span><span class="maker-gear" aria-hidden="true"><svg class="gear-icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#lc-gear"/></svg></span></button><button class="shape maker-tile" data-generator="dinosaur" title="Long-neck dinosaur · Parametric maker"><svg aria-hidden="true" viewBox="0 0 40 40"><path d="M2 24q5 1 10-5 4-4 12-1l3-11q1-5 6-4l4 2-1 4-4 1-2 13-2 4-1 8h-4l-1-7h-6l-2 7h-4l1-10q-5 3-9-1Z"/></svg><span>Long-neck dinosaur</span><span class="maker-gear" aria-hidden="true"><svg class="gear-icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#lc-gear"/></svg></span></button><button id="importRecipe" class="shape maker-tile"><span class="maker-gear" aria-hidden="true"><svg class="gear-icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#lc-gear"/></svg></span><svg aria-hidden="true" viewBox="0 0 40 40"><path d="m6 31 18-18 4 4-18 18z M20 17l4 4"/><path d="m30 3 1.7 5.3L37 10l-5.3 1.7L30 17l-1.7-5.3L23 10l5.3-1.7z M12 5l1.2 3.8L17 10l-3.8 1.2L12 15l-1.2-3.8L7 10l3.8-1.2z"/></svg>AI Build</button><button id="importSTL" class="shape" title="Import a binary or ASCII STL in millimeters"><svg aria-hidden="true" viewBox="0 0 40 40"><path d="m6 21 14-7 14 7-14 8z M6 21v8l14 7 14-7v-8 M20 29v7"/><path style="fill:none;stroke-width:2.6" d="M20 3v17m-6-6 6 6 6-6"/></svg>Import STL</button></div><input type="file" id="stlFile" accept=".stl,model/stl" hidden></details></section><div class="hint">Design 3D models in your browser with editable text and parametric shapes, work offline, and export STL files for 3D printing.<br><br>Click to select.<br>Shift + click for multiple.<br>Drag the arrows to move.<br><br>Dimensions shown in <b id="unitName">millimeters</b>.</div><p id="offlineNote" class="hint">Works locally and offline after your first online visit. Your designs stay on this device.</p></aside>
+<main id="viewport"><button id="leftPanelToggle" class="panel-toggle left-toggle" aria-controls="leftPanel">‹</button><button id="rightPanelToggle" class="panel-toggle right-toggle" aria-controls="rightPanel">›</button><div id="selectionTool" hidden><div id="selectionModes" role="group" aria-label="Selection tools"><button id="move" data-mode="translate" class="active" title="Move" aria-label="Move"><svg class="transform-icon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3v18M3 12h18m-12-6 3-3 3 3m-6 12 3 3 3-3M6 9l-3 3 3 3m12-6 3 3-3 3"/></svg></button><button id="rotate" data-mode="rotate" title="Rotate · hold Shift to snap 45°" aria-label="Rotate"><svg class="transform-icon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M20 7v5h-5m5 0a8 8 0 1 0-2 6"/></svg></button><button id="scale" data-mode="scale" title="Resize" aria-label="Resize"><svg class="transform-icon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M8 3H3v5m13 13h5v-5M3 3l7 7m11 11-7-7"/></svg></button><button id="allTransforms" data-mode="all" title="All at once · move, rotate and resize" aria-label="All at once"><svg class="transform-icon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 9 5-9 5-9-5 9-5Zm-9 9 9 5 9-5M3 16l9 5 9-5"/></svg></button></div></div><div class="viewbar"><button id="home" title="Home view" aria-label="Home view"><svg class="ui-icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#lc-home"/></svg></button><button id="fit">Fit</button><button data-view="top">Top</button><button data-view="front">Front</button><button data-view="right">Right</button><button id="projection" title="Toggle perspective / orthographic">Ortho</button><button id="zoomIn" aria-label="Zoom in"><svg class="ui-icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#lc-zoomIn"/></svg></button><button id="zoomOut" aria-label="Zoom out"><svg class="ui-icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#lc-zoomOut"/></svg></button></div><div class="badge" id="modeHint">Start with a shape, or try combining this example.</div><div class="viewlabel" id="planeLabel">WORKPLANE · 256 × 256 MM</div><div class="navhelp">ORBIT · right drag / Ctrl/⌘ + left drag<br>PAN · middle drag / Shift + right drag / Ctrl/⌘ + Shift + left drag<br>ZOOM · scroll or + / − &nbsp; FIT · F &nbsp; MULTI-SELECT · Shift + click</div><svg id="tapeOverlay" aria-hidden="true" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:3;display:none"><g fill="none" stroke="#1464ce" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path data-tape="edge" stroke="#007c86" stroke-width="4" opacity=".8"/><path data-tape="witness" stroke-dasharray="3 3"/><path data-tape="arrows" style="filter:drop-shadow(0 0 1px white)"/><circle data-tape="start" r="4.5" fill="white"/><circle data-tape="end" r="5" fill="#baf8ef" stroke="#006b74"/></g></svg><div class="measurement"></div></main>
+<aside class="right" id="rightPanel" tabindex="-1"><section id="inspectorPreview"><div class="preview-heading"><strong>Live preview</strong><button id="inspectorPreviewFit" type="button">Fit all</button></div><div id="inspectorPreviewCanvas"></div><p>Drag to orbit · Pinch to zoom · Tap to select</p></section><section id="sceneObjects" class="inspector-card"><h2>Scene objects <span id="count"></span></h2><div id="objects"></div><div class="scene-actions"><button class="smallbtn" id="showall">Show all</button><button class="smallbtn" id="selectall">Select all</button></div></section><h2>Object inspector</h2><section id="groupCard" class="group-card inspector-card" hidden><h3 style="margin-top:0">Group type</h3><div class="group-types" role="group" aria-label="Group type"><button data-group-type="bundle"><svg viewBox="0 0 40 36" aria-hidden="true"><rect x="3" y="2" width="34" height="32" rx="3" stroke-dasharray="3 3" opacity=".65"/><rect x="8" y="6" width="16" height="16" rx="1"/><circle cx="25" cy="22" r="9" class="bundle-front"/></svg><span>Bundle</span></button><button data-group-type="union"><svg viewBox="0 0 40 36" aria-hidden="true"><path d="M8 6h16v7.06A9 9 0 1 1 16 22H8Z" class="group-result"/><g opacity=".4" stroke-width="1.3"><rect x="8" y="6" width="16" height="16" rx="1"/><circle cx="25" cy="22" r="9"/></g></svg><span>Union</span></button><button data-group-type="intersection"><svg viewBox="0 0 40 36" aria-hidden="true"><g opacity=".45"><rect x="8" y="6" width="16" height="16" rx="1"/><circle cx="25" cy="22" r="9"/></g><path d="M16 22a9 9 0 0 1 8-8.94V22Z" class="group-result"/></svg><span>Intersect</span></button></div><p id="groupDescription" class="hint"></p><div id="groupSelection" class="hint"></div><button id="applyGroup" class="primary" style="width:100%;margin-top:10px">Combine selected shapes</button><button id="inspectorUngroup" style="width:100%;margin-top:6px" title="Select one group to restore its parts" disabled>Ungroup</button><p id="groupFeedback" class="hint" role="status" aria-live="polite"></p></section><div id="empty" class="hint">Select a shape to edit its dimensions, position and rotation.</div><div id="inspector" hidden><section class="inspector-card"><h3><label for="objectName">Object name</label></h3><input id="objectName" type="text"></section><section id="polygonCard" class="inspector-card" hidden><h3>Polygon prism</h3><label for="polygonSides">Number of sides · 3–32</label><input id="polygonSides" type="number" min="3" max="32" step="1" value="6"><div class="switches" style="margin-top:8px"><button data-polygon-sides="5">Pentagon</button><button data-polygon-sides="6">Hexagon</button><button data-polygon-sides="8">Octagon</button></div><p class="hint">Change width, depth and height below. Side count stays fixed at every export quality.</p></section><section id="parametricCard"  class="curve-card inspector-card" hidden><h3 id="parametricHeading">Parametric shape</h3><p id="parametricStatus" class="hint"></p><button id="editParametric" style="width:100%">Edit parameters</button><p class="hint">Combine with basic shapes using Union, Bundle or Intersection. Ungroup restores editable source parts.</p></section><section class="inspector-card"><h3>Material</h3><div class="switches"><button id="solid">● Solid</button><button id="hole" class="hole">◌ Hole</button><input id="color" type="color" value="#9bb875" aria-label="Object color"></div></section><details id="curvePanel" class="curve-card inspector-card" hidden><summary>Curve resolution</summary><p id="curveSummary" class="hint"></p><label class="hint" for="curveResolution">Segments around each curve · 8–512</label><div style="display:flex;gap:7px;margin-top:6px"><input id="curveResolution" type="number" min="8" max="512" step="1" value="128"><button id="applyResolution">Apply</button></div><div class="switches" style="margin-top:7px"><button data-resolution="32">32</button><button data-resolution="64">64</button><button data-resolution="128">128</button><button data-resolution="256">256</button></div><p class="hint">More segments produce a smoother STL and a larger file. Preview and export use the same mesh.</p><p id="curveFeedback" class="hint" role="status"></p></details><details id="roundCard" class="inspector-card" hidden><summary>Edge rounding</summary>
+<label>Round <select id="roundMode"><option value="none">None</option><option value="all">All edges</option><option value="picked">Pick edges</option><option value="xy">XY · top view</option><option value="xz">XZ · front view</option><option value="yz">YZ · side view</option></select></label>
+<p id="edgePickHelp" class="hint" hidden>Click box edges to toggle rounding. Orbit to reach another side.</p><label id="roundCornerRow" hidden>Corner <select id="roundCorner"></select></label>
+<label id="roundRadiusRow" hidden>Radius · <span data-unit>mm</span><input id="roundRadius" type="number" min="0" step="any"></label></details><details class="inspector-card" id="chamferCard" hidden><summary>Chamfer</summary>
+<label for="chamferEdges">Apply to</label><select id="chamferEdges"><option value="top">Top edges</option><option value="bottom">Bottom edges</option><option value="all">All edges</option></select>
+<label for="chamferDistance">Distance · <span data-unit>mm</span></label><input id="chamferDistance" type="number" min="0" step="any">
+<div class="bevel-profile"><svg viewBox="0 0 70 44" width="70" height="44" aria-hidden="true"><path d="M4 8H42L62 28V41H4Z" fill="var(--line)"/><path d="M42 8H62V28" fill="none" stroke="currentColor" stroke-dasharray="3 3"/><path d="M42 8L62 28" stroke="var(--accent)" stroke-width="3"/></svg>45° edge profile</div>
+<label><input type="checkbox" id="chamferPreview" checked> Live preview</label><p class="hint" id="chamferHint" role="status"></p><div class="switches"><button id="chamferCancel">Cancel</button><button class="primary" id="chamferApply">Apply chamfer</button></div></details><details id="arrangePanel" class="inspector-card" hidden><summary>Arrange selection</summary>
+<p class="hint">Move selected objects into a layout on the XY plane. Height, size and rotation stay unchanged.</p>
+<label>Layout<select id="arrangeMode"><option value="grid">Grid</option><option value="circle">Circle</option></select></label>
+<div id="arrangeGrid"><label>Columns<input id="arrangeColumns" type="number" min="1" step="1" value="2"></label><fieldset class="arrange-gaps"><legend>Gap · <span data-unit>mm</span></legend><div class="fields"><label>Column<input aria-label="Column gap" id="arrangeGapX" type="number" min="0" step="1" value="5"></label><label>Row<input aria-label="Row gap" id="arrangeGapY" type="number" min="0" step="1" value="5"></label></div></fieldset><p class="hint">Cells fit the largest selected object. Gaps are the minimum space between cells.</p></div>
+<div id="arrangeCircle" hidden><label>Radius · <span data-unit>mm</span><input id="arrangeRadius" type="number" min="0.001" step="1" value="50"></label><label>Start angle · degrees<input id="arrangeAngle" type="number" step="15" value="0"></label><p class="hint">Objects are evenly spaced around the circle. Increase radius if they overlap.</p></div>
+<p id="arrangeSummary" class="hint"></p><button id="applyArrangement" class="primary">Arrange selected objects</button><p id="arrangeFeedback" class="hint" role="status"></p></details><details id="patternPanel" class="inspector-card"><summary>Pattern copies</summary>
+<div class="pattern-modes" role="group" aria-label="Pattern type">
+<button data-pattern="line"><svg width="24" height="20" viewBox="0 0 24 20" fill="currentColor" aria-hidden="true"><circle cx="4" cy="10" r="2"/><circle cx="12" cy="10" r="2"/><circle cx="20" cy="10" r="2"/></svg>Line</button><button data-pattern="grid"><svg width="24" height="20" viewBox="0 0 24 20" fill="currentColor" aria-hidden="true"><circle cx="6" cy="5" r="2"/><circle cx="18" cy="5" r="2"/><circle cx="6" cy="15" r="2"/><circle cx="18" cy="15" r="2"/></svg>Grid</button><button data-pattern="circle"><svg width="24" height="20" viewBox="0 0 24 20" fill="currentColor" aria-hidden="true"><circle cx="12" cy="2" r="2"/><circle cx="19" cy="6" r="2"/><circle cx="19" cy="14" r="2"/><circle cx="12" cy="18" r="2"/><circle cx="5" cy="14" r="2"/><circle cx="5" cy="6" r="2"/></svg>Circle</button></div>
+<label>Total instances<input type="number" id="ptCount" min="2" max="1000" value="6"></label>
+<label>Direction<select id="ptAxis"><option>X</option><option>Y</option><option>Z</option></select></label>
+<label>Columns<input type="number" id="ptCols" min="1" max="1000" value="3"></label>
+<label>Rows<input type="number" id="ptRows" min="1" max="1000" value="2"></label>
+<label><span id="ptSpacingLabel">Spacing · mm</span><input type="number" id="ptSpacing" step="any" value="24"></label>
+<label>Row spacing · mm<input type="number" id="ptGap" step="any" value="24"></label>
+<button id="ptPick">Pick center on workplane</button>
+<label>Radius · mm<input type="number" id="ptRadius" min="0" step="any" value="24"></label>
+<label>Sweep · °<input type="number" id="ptSweep" min="-360" max="360" step="any" value="360"></label>
+<label class="pattern-check"><input type="checkbox" id="ptPreview" checked>Live preview</label>
+<p id="ptMessage" class="hint" role="status"></p><div class="switches"><button id="ptCancel">Cancel</button><button class="primary" id="ptApply">Add copies</button></div></details><div id="singleTransforms"><section class="inspector-card"><h3>Dimensions <span class="hint"> · <span data-unit>mm</span> · local axes</span></h3><div class="fields" id="dims"></div><label class="hint"><input type="checkbox" id="lockRatio"> Lock proportions</label></section><section class="inspector-card"><h3>Position <span class="hint"> · <span data-unit>mm</span> · center</span></h3><div class="fields" id="pos"></div></section><section class="inspector-card"><h3>Rotation <span class="hint"> · degrees</span></h3><div class="fields" id="rot"></div></section><section class="inspector-card"><h3>Place on workplane</h3><div class="switches"><button id="drop">↓ Drop to floor</button><button id="center">Center XY</button></div></section></div><section id="alignSection" class="inspector-card" hidden><h3>Align selection <span class="hint"> · world axes</span></h3><div id="primaryPicker"><label for="primaryObject">Primary object</label><select id="primaryObject"></select></div><div id="alignment" tabindex="-1"></div><p id="alignmentFeedback" class="hint" role="status"></p><div id="alignGap" hidden><label for="gapDistance">Alignment offset · <span data-unit>mm</span></label><input id="gapDistance" type="number" step="1" value="0" aria-describedby="gapDirection"><p id="gapDirection" class="hint"></p></div><div class="hint">X, Y and Z are world axes, not fixed screen directions. The cube and dots follow your camera; face labels identify each world side.</div></section><div id="stats" class="stats"></div></div></aside></div>
+<footer class="footer" id="workspaceControls"><h2 class="phone-settings-heading">Workspace settings</h2><span id="status">Ready</span><div class="spacer"></div><label>Surface <select id="meshView" aria-label="Surface preview"><option value="facets">Facets</option><option value="smooth">Smooth</option><option value="wireframe">Wireframe</option></select></label><label>Units <select id="units" aria-label="Units"><option value="mm">mm</option><option value="in">inches</option></select></label><label title="Grid spacing adapts to zoom. Object snapping stays at the Snap setting."><input type="checkbox" id="grid" checked> Grid <span id="gridScale" class="hint">auto</span></label><label>Snap <select id="snap" aria-label="Snap distance"></select><span data-unit>mm</span></label><button id="workspaceSettings" class="smallbtn">Workplane: <span id="planeSize">256 × 256 mm</span> ⚙</button></footer><nav id="phoneTabs" aria-label="Workspace pages"><button data-mobile-page="shapes" aria-controls="leftPanel" aria-pressed="false">Shapes</button><button data-mobile-page="canvas" aria-controls="viewport" aria-pressed="true">Canvas</button><button data-mobile-page="inspector" aria-controls="rightPanel" aria-pressed="false">Inspector</button><button data-mobile-page="settings" aria-label="Settings" title="Settings" aria-controls="workspaceControls" aria-pressed="false"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#lc-gear"/></svg></button></nav><div id="toast"></div><input type="file" id="file" accept=".littlecad,.formforge,.json" hidden>
+<div id="projectTransition" class="project-transition" hidden><div><b id="projectTransitionText">Opening your projects…</b><p class="hint">Your designs stay on this device.</p></div></div><dialog id="recipeDialog" aria-labelledby="recipeHeading">
+<div class="ai-heading"><h2 id="recipeHeading">AI Build</h2><button id="closeRecipe" aria-label="Close AI Build">×</button></div>
+<div id="aiFirst"><h3>1. Describe the object</h3>
+<label class="ai-image-choice"><input id="aiUseImage" type="checkbox"> I will attach an image in chat</label>
+<div id="aiTextChoice"><label for="aiIdea">Build ideas</label>
+<select id="aiIdea"><option value="">Choose an idea or describe your own</option>
+<optgroup label="Kitchen">
+<option data-description="spring arms and broad jaws for closing an open snack bag">Bag clip</option>
+<option data-description="a ventilated cradle with drainage slots for a kitchen sponge">Sponge holder</option>
+<option data-description="raised ribs and drain slots to keep a bar of soap dry">Soap dish</option>
+<option data-description="two upright sides on a flat base to hold folded napkins">Napkin holder</option>
+<option data-description="a flat circular base with a shallow rim for catching drips">Coaster</option>
+<option data-description="a cylindrical pocket on a stable base to support a drinking cup">Cup holder</option>
+<option data-description="a wide hollow mouth tapering to an open pouring spout">Kitchen funnel</option>
+<option data-description="an open bowl with a short handle for scooping dry ingredients">Measuring scoop</option>
+<option data-description="separate long compartments for utensils in a drawer">Utensil organizer</option>
+<option data-description="an upright spindle on a broad base for a paper towel roll">Paper towel holder</option>
+</optgroup>
+<optgroup label="Bathroom">
+<option data-description="separate brush openings and a draining base">Toothbrush holder</option>
+<option data-description="a narrow slot that grips the flattened end of a toothpaste tube">Toothpaste squeezer</option>
+<option data-description="a forked rest that supports a razor by its head">Razor holder</option>
+<option data-description="an open basket with drainage slots for shower bottles">Shower caddy</option>
+<option data-description="a mounting plate and an upturned arm for a towel loop">Towel hook</option>
+<option data-description="a wall plate and an open-ended arm for sliding on a toilet roll">Toilet paper holder</option>
+<option data-description="a narrow upright cup for storing cotton swabs">Cotton swab container</option>
+<option data-description="a stable open pocket that holds a hairbrush handle down">Hairbrush holder</option>
+<option data-description="a curved open loop that connects a curtain eyelet to a rod">Shower curtain hook</option>
+<option data-description="a wall-mounted ledge with a retaining lip and drainage openings">Bathroom shelf</option>
+</optgroup>
+<optgroup label="Office &amp; Desk">
+<option data-description="a stable desk cup with an open top for pens">Pen holder</option>
+<option data-description="a backrest and front lip that hold a phone upright">Phone stand</option>
+<option data-description="a wide backrest and ledge that support a tablet">Tablet stand</option>
+<option data-description="a small base with an open channel that captures a cable">Cable clip</option>
+<option data-description="an upright post with a broad saddle for a headphone band">Headphone stand</option>
+<option data-description="a shallow tray with front and back supports for business cards">Business card holder</option>
+<option data-description="a square recess and a finger notch for lifting sticky notes">Sticky note holder</option>
+<option data-description="an open tray divided into compartments for desk supplies">Desk drawer organizer</option>
+<option data-description="matching feet with recessed tops for a monitor base">Monitor riser feet</option>
+<option data-description="a weighted-profile base with an upright slot for a closed laptop">Laptop vertical stand</option>
+</optgroup>
+<optgroup label="Living Room &amp; Decor">
+<option data-description="a decorative hollow vessel with an open neck and closed base">Decorative vase</option>
+<option data-description="an open planter with a drainage hole in the bottom">Flower pot</option>
+<option data-description="an upright pocket with a low front edge for easy remote access">Remote control holder</option>
+<option data-description="a rectangular border with an open viewing window and rear photo recess">Picture frame</option>
+<option data-description="a circular frame with a central opening for a clock mechanism">Wall clock frame</option>
+<option data-description="a low decorative cup sized for a battery-powered LED tealight">LED candle holder</option>
+<option data-description="an upright panel joined to a foot that slides beneath books">Bookend</option>
+<option data-description="a small geometric animal figure on a flat base">Decorative figurine</option>
+<option data-description="a raised geometric motif on a flat-backed wall plaque">Wall art</option>
+<option data-description="a raised platform with stable feet for a plant pot">Plant stand</option>
+</optgroup>
+<optgroup label="Bedroom &amp; Closet">
+<option data-description="a divided tray for separating small pieces of jewelry">Jewelry organizer</option>
+<option data-description="an upright tapered post on a small base for stacking rings">Ring holder</option>
+<option data-description="a curved support on a pedestal for displaying a wristwatch">Watch stand</option>
+<option data-description="a hanging bar with several pegs for belt buckles">Belt hanger</option>
+<option data-description="a hanger with smooth openings for threading scarves">Scarf hanger</option>
+<option data-description="a freestanding partition with feet to separate drawer contents">Drawer divider</option>
+<option data-description="a split ring that fits over a closet rod to mark clothing sections">Closet rod separator</option>
+<option data-description="a link with an upper opening and lower hook for cascading two hangers">Hanger connector</option>
+<option data-description="a phone cradle with a cable opening for bedside charging">Bedside phone dock</option>
+<option data-description="a raised bridge support and base for resting folded eyeglasses">Glasses stand</option>
+</optgroup>
+<optgroup label="Garage &amp; Workshop">
+<option data-description="a rack with spaced shaft openings that support screwdriver handles">Screwdriver holder</option>
+<option data-description="a block with graduated holes for storing drill bits upright">Drill bit organizer</option>
+<option data-description="a slotted rack with progressively wider slots for wrench handles">Wrench organizer</option>
+<option data-description="a shallow tray with separate wells for sorting screws">Screw sorting tray</option>
+<option data-description="a screw-mounted plate with a projecting hook for a hand tool">Tool wall hook</option>
+<option data-description="a small parts cup with rear pegs for a perforated tool board">Pegboard accessory</option>
+<option data-description="a vertical rack with separate slots for sheets of sandpaper">Sandpaper holder</option>
+<option data-description="an open bin with a lowered front for reaching small parts">Small parts bin</option>
+<option data-description="a rack with individual cylindrical pockets for loose batteries">Battery storage rack</option>
+<option data-description="a base and spindle for storing tape rolls">Tape roll holder</option>
+</optgroup>
+<optgroup label="Laundry &amp; Cleaning">
+<option data-description="a wall-mounted clip with an open throat for a broom handle">Broom holder</option>
+<option data-description="a wall-mounted cradle that grips a mop handle above the floor">Mop holder</option>
+<option data-description="a drip-catching tray with a raised rim for a detergent measuring cup">Laundry detergent cup holder</option>
+<option data-description="an open ventilated basket with a handle for clothespins">Clothespin basket</option>
+<option data-description="a compact open-top collection bin for dryer lint">Dryer lint bin</option>
+<option data-description="a draining cup that holds a cleaning brush upright">Cleaning brush holder</option>
+<option data-description="a wall bracket with an open slot to support a spray bottle by its neck">Spray bottle hanger</option>
+<option data-description="a flat label plate with attachment slots for a laundry basket">Laundry basket label</option>
+<option data-description="a pair of winding posts on a base for storing an iron cord">Iron cord organizer</option>
+<option data-description="a small wall plate with an upturned hook for a cleaning cloth">Cleaning cloth hook</option>
+</optgroup>
+<optgroup label="Electronics &amp; Gadgets">
+<option data-description="a desktop dock with device slots and charging cable passages">Charging station</option>
+<option data-description="a central drum between two flanges for winding a cable">Cable spool</option>
+<option data-description="a desk block with rectangular slots for USB drives">USB drive holder</option>
+<option data-description="a wall-mounted cradle with a cable opening for a smart speaker">Smart speaker mount</option>
+<option data-description="a ventilated platform that elevates a router and clears its cables">Wi-Fi router stand</option>
+<option data-description="a slim removable clip that fits over a webcam lens">Webcam cover</option>
+<option data-description="a desktop cradle with two supports for a game controller">Game controller stand</option>
+<option data-description="a shallow pocket with a finger notch for an earbud charging case">Earbud case holder</option>
+<option data-description="a mounting bracket with retaining lips that capture a power strip">Power strip mounting bracket</option>
+<option data-description="a comb with spaced channels for organizing HDMI cables">HDMI cable organizer</option>
+</optgroup>
+<optgroup label="Garden &amp; Plants">
+<option data-description="a small tapered pot with drainage holes for starting seedlings">Seed starter pot</option>
+<option data-description="a flat writing panel above a pointed stake for marking plants">Plant label</option>
+<option data-description="a hollow tapered spout with an open outlet for a watering can">Watering can spout</option>
+<option data-description="an open clip that loosely connects a plant stem to a trellis">Plant trellis clip</option>
+<option data-description="an open planter with evenly spaced hanging holes around its rim">Hanging planter</option>
+<option data-description="a mounted rack with open slots for garden tool handles">Garden tool holder</option>
+<option data-description="a ground stake with a rounded guide to route a garden hose">Hose guide</option>
+<option data-description="a stable stand with openings for propagation tubes">Plant propagation holder</option>
+<option data-description="a shallow divided box for organizing seed packets">Seed storage box</option>
+<option data-description="a low tray with a raised rim to collect runoff beneath a pot">Plant pot drainage tray</option>
+</optgroup>
+<optgroup label="Household Repairs &amp; Miscellaneous">
+<option data-description="a tapered wedge with a flat base for holding a door open">Door stopper</option>
+<option data-description="a rounded grip with a mounting boss and a screw pilot hole">Cabinet knob</option>
+<option data-description="a bridge-shaped pull with two mounting posts and screw holes">Drawer handle</option>
+<option data-description="a broad flat foot with a socket for the end of a furniture leg">Furniture foot</option>
+<option data-description="a wall plate with a row of upturned hooks for key rings">Wall-mounted key holder</option>
+<option data-description="a wall bracket with an open saddle to support a curtain rod">Curtain rod bracket</option>
+<option data-description="a spacer plate with a central spindle opening and fixing holes">Door handle spacer</option>
+<option data-description="a wall-mounted cleat with two horns for winding blind cord">Window blind cord cleat</option>
+<option data-description="a clip with a locating peg and a ledge to support a shelf edge">Shelf support clip</option>
+<option data-description="a flat rectangular plate with a switch opening and mounting holes">Light switch cover plate</option>
+</optgroup>
+</select>
+<div id="aiCustomObject"><label for="aiDescription">Describe your object</label>
+<textarea id="aiDescription" rows="2" placeholder="A wall hook, 40 mm wide, with two screw holes"></textarea></div>
+</div>
+<p id="aiPhotoHelp" class="hint" hidden>On the next step, open a chat and attach your reference photo there.</p>
+<div class="switches"><button id="aiSkip">I have JSON</button><button id="aiNext" class="primary">Next</button></div></div>
+<div id="aiSecond" hidden><h3 id="aiStepTitle">2. Build your model</h3>
+<div id="aiChats"><p id="aiInstructions"></p><div id="aiProviders"><a href="https://chatgpt.com/" data-chat="https://chatgpt.com/" target="_blank" rel="noopener noreferrer">ChatGPT ↗</a><a href="https://grok.com/" data-chat="https://grok.com/" target="_blank" rel="noopener noreferrer">Grok ↗</a><a href="https://claude.ai/new" data-chat="https://claude.ai/new" target="_blank" rel="noopener noreferrer">Claude ↗</a></div>
+<details id="aiPromptDetails"><summary>View or copy prompt</summary><textarea readonly id="recipePrompt" aria-label="Chat prompt"></textarea><button id="copyRecipePrompt">Copy prompt</button></details>
+<p id="aiStatus" role="status"></p></div>
+<label for="recipeInput">Model JSON</label>
+<textarea id="recipeInput" spellcheck="false" placeholder="Paste your model JSON here"></textarea>
+<p id="recipeStatus" role="status" aria-live="polite"></p>
+<div class="switches"><button id="aiBack">Back</button><button class="primary" id="buildRecipe">Add to workplane</button></div></div></dialog><dialog id="projectsDialog"><div class="library-heading"><div><h2>Your projects</h2><p id="libraryCount" class="hint"></p></div><button id="projectsClose" aria-label="Close project library">×</button></div><p class="hint">Autosaved on this device. Preview and open a saved project, or import an exported .littlecad file.</p><div class="library-tools"><input id="projectsSearch" type="text" placeholder="Search projects" aria-label="Search projects"><select id="projectsSort" aria-label="Sort projects"><option value="recent">Recently edited</option><option value="name">Name</option></select><button id="trashToggle">Show Trash</button><button id="importProject">Import project file</button></div><p id="libraryStatus" class="hint" role="status" aria-live="polite"></p><section id="importPreview" hidden><img id="importImage" hidden src="./icons/favicon.svg" alt="Imported project preview"><div><h3 id="importName"></h3><p id="importInfo" class="hint"></p><button id="importOpen" class="primary">Open imported project</button></div></section><div id="projectsGrid"></div><details class="hint" style="margin-top:18px"><summary>How automatic names work</summary><p>New projects combine one of 25 theme words with one of 25 model words: 50 reviewed words, 625 two-word combinations. If a name already exists, First, Second, Third, Fourth and later prefixes keep both projects.</p></details></dialog><dialog id="generatorDialog"><h2 id="generatorTitle" style="color:#dbfa86">Parametric maker</h2><p id="generatorIntro" class="hint"></p><div id="generatorFields" class="generator-fields"></div><p id="generatorPatternHint" class="hint"></p><p id="generatorError" class="generator-error" role="status" aria-live="polite"></p><div class="switches"><button id="generatorCancel">Cancel</button><button id="generatorApply" class="primary">Add to workplane</button></div></dialog><dialog id="workspaceDialog"><h2 style="color:#dbfa86">Workplane settings</h2><p class="hint">Resize the workplane without resizing or moving your objects.</p><label class="hint" for="printerPreset">Printer build plate</label><select id="printerPreset"></select><p id="printerPresetInfo" class="hint"></p><div class="fields" style="grid-template-columns:1fr 1fr"><div class="field"><label for="planeWidth">Width · <span data-unit>mm</span></label><input type="number" id="planeWidth" min="0.01" step="0.1" value="256"></div><div class="field"><label for="planeDepth">Depth · <span data-unit>mm</span></label><input type="number" id="planeDepth" min="0.01" step="0.1" value="256"></div></div><h3>New curved shapes</h3><label class="hint" for="defaultSegments">Default curve segments · 8–512</label><input type="number" id="defaultSegments" min="8" max="512" step="1" value="128"><p class="hint">Existing shapes keep their resolution. Change a selected shape in the inspector. Workplane, units, snap and preview settings save with your project.</p><p id="workspaceError" style="color:#ffb59e" role="status"></p><div class="switches"><button id="workspaceCancel">Cancel</button><button id="workspaceDefault">256 mm preset</button><button id="workspaceApply" class="primary">Apply settings</button></div></dialog><dialog id="aboutPage" aria-labelledby="aboutHeading"><svg class="cad-mark" viewBox="0 0 49 61" aria-hidden="true"><use href="#littlecad-mark"/></svg><h2 id="aboutHeading">About littleCAD</h2><p>Aria created littleCAD at age 11 using AI prompts, with help from her dad.</p><p>Build 3D models from simple shapes, work offline, and export your designs for 3D printing.</p><button class="primary" id="aboutBack">Back to studio</button></dialog><dialog id="stlExportDialog" aria-labelledby="stlExportHeading">
+<div class="share-heading"><h2 id="stlExportHeading">Export STL</h2><form method="dialog"><button aria-label="Close STL export">×</button></form></div>
+<fieldset id="stlDetail"><legend>Detail</legend>
+<label><input type="radio" name="stlQuality" value="full" checked> Full <span class="hint">Current detail</span></label>
+<label><input type="radio" name="stlQuality" value="64"> Medium <span class="hint">Up to 64 segments per curve</span></label>
+<label><input type="radio" name="stlQuality" value="32"> Smallest <span class="hint">Up to 32 segments per curve</span></label>
+</fieldset>
+<p class="hint">Reduced detail applies to editable curves and generated shapes, including parts inside groups. Imported meshes keep their existing detail.</p>
+<p id="stlExportStatus" class="hint" role="status"></p><button id="stlDownload" class="primary">Download STL</button>
+</dialog><dialog id="shareDialog" aria-labelledby="shareTitle">
+<div class="share-heading"><h2 id="shareTitle">Share littleCAD</h2><form method="dialog"><button aria-label="Close share dialog">×</button></form></div>
+<label for="shareUrl">Studio link</label><div class="share-url"><input id="shareUrl" readonly><button id="copyShareUrl">Copy link</button></div>
+<label for="shareText">Message</label><textarea id="shareText" rows="3">Try littleCAD! Design 3D models in your browser, work offline, and export an STL for 3D printing.</textarea>
+<button id="copyShareText">Copy message</button><span id="shareStatus" class="hint" role="status"></span>
+<nav aria-label="Share destinations" id="shareTargets"></nav>
+<p class="hint">For Facebook or LinkedIn, copy your message and paste it into the post.</p></dialog>
+<dialog id="guide" aria-labelledby="guideTitle"><div class="guide-head"><h2 id="guideTitle">littleCAD Guide</h2><button id="closeGuide" aria-label="Close guide">✕</button></div><p>Add a shape from the sidebar. Select one object to move, rotate or resize it on the workplane, or enter exact values in the inspector.</p><details><summary>Keyboard shortcuts</summary><p><kbd>Arrows</kbd> Move one snap step on XY · <kbd>Shift + Arrows</kbd> Move 10 steps<br><kbd>Ctrl/⌘ + ↑ / ↓</kbd> Move on Z · add <kbd>Shift</kbd> for 10 steps<br><kbd>D</kbd> Drop to workplane · <kbd>R</kbd> Measure · <kbd>L</kbd> Alignment<br><kbd>H</kbd> Hole · <kbd>S</kbd> Solid · <kbd>Shift</kbd> while rotating: snap 45°<br><kbd>Ctrl/⌘ B</kbd> Bundle · <kbd>Ctrl/⌘ I</kbd> Intersection<br><kbd>Ctrl/⌘ G</kbd> Union · <kbd>Ctrl/⌘ Shift G</kbd> Ungroup<br><kbd>Ctrl/⌘ D</kbd> Duplicate · <kbd>Ctrl/⌘ A</kbd> Select all<br><kbd>Ctrl/⌘ Z</kbd> Undo · <kbd>Ctrl/⌘ Shift Z</kbd> or <kbd>Ctrl/⌘ Y</kbd> Redo<br><kbd>Ctrl/⌘ H</kbd> Hide selection · <kbd>Ctrl/⌘ Shift H</kbd> Show all<br><kbd>Delete</kbd> Remove · <kbd>Esc</kbd> Deselect / exit Measure</p><p class="hint">Shortcuts pause while typing. If your browser intercepts the hide shortcut, use the eye buttons in Scene objects.</p></details><details><summary>Select, align and combine</summary><p>Select two or more shapes and choose the primary object in the inspector. Click an alignment dot on the cube. The primary object stays in place while the other shapes move to match its edge or center along that axis. Orbit to see other faces.</p><p><b>Cut a hole:</b> add a cylinder, set it to Hole, position it through a solid, select both using the Scene objects checkboxes (or Shift + click), choose Union, then Combine. Solids fuse first; holes subtract from that result. Ungroup restores the source shapes.</p><p><b>Group options:</b> Bundle keeps separate parts, colors, and hole markers together. Union fuses solids and cuts holes. Intersection keeps only shared volume, then cuts holes. Select an existing group, choose another type, and click Apply group type to change it. Intersection needs overlapping solids. Failed operations keep your originals.</p></details><details><summary>Navigate, snap and measure</summary><p><b>Navigate:</b> right drag or Ctrl/⌘ + left drag to orbit. Middle drag, Shift + right drag, or Ctrl/⌘ + Shift + left drag to pan. Scroll or press <kbd>+</kbd> / <kbd>−</kbd> to zoom. <kbd>F</kbd> fits your selection (or all visible objects). Use Top / Front / Right and Ortho for precise views.</p><p><b>Magnetic snapping:</b> drag Move, Resize or Rotate handles to align with nearby visible objects. Edges, centers, heights, stacking surfaces and the workplane attract within a small screen distance. Resize keeps the opposite face fixed; the center handle scales around the center. Guides and live dimensions appear while dragging. Rotation attracts to 15° increments and reachable nearby object orientations; Shift enforces 45° turns. Hold Alt/Option to bypass magnetic and grid snapping. Escape cancels a drag. Numeric fields remain exact and do not attract to nearby objects.</p><p><b>Measure:</b> enable Measure and click two points on a model or the workplane. Hover near a model edge or corner to snap. Click once to anchor the live tape, then click again to keep the dimension. Hold Shift while choosing the endpoint to constrain the tape to the nearest X, Y or Z direction. Click another pair of points to add a separate measurement. Each line stays visible with its distance and X/Y/Z differences until you exit Measure with Esc or the toolbar button.</p></details><details><summary>Create and import shapes</summary><p>Choose AI Build to generate a modeling prompt or paste model JSON. Choose Import STL to add a mesh.</p><p><b>Characters:</b> choose Human figure or Long-neck dinosaur in the Shape library. Adjust proportions and poses, rebuild later, or combine with basic shapes. These are stylized solid figures with flat feet; overhangs may need print supports.</p><p><b>Parametric makers:</b> add raised 3D text, an open-top rectangular box, or a handle-free cup from the left panel. Edit dimensions, wall and base thickness, and wall patterns using Edit parameters. Text supports offline regular/bold Latin fonts and up to four lines. Mark text as Hole before Union to engrave it into a solid. For through-cut lettering, enable Keep centers connected in the text maker. Adjust bridge width and direction while viewing the live preview; the gaps leave material holding enclosed letter centers in place. Existing text can be updated with Edit parameters.</p><p><b>Container patterns:</b> choose solid walls, honeycomb hexagons, round holes, squares, diamonds or vertical slots. Control hole width, web spacing, solid borders, and which box walls get holes. Patterned containers have closed printable meshes, but wall openings let liquid through. Solid-wall containers have a sealed base; actual water resistance depends on the print. Combine makers with basic shapes normally; Ungroup restores their saved parameters.</p><p><b>Curved shapes:</b> select a circle, cylinder, cone, sphere or torus and adjust Curve resolution (8–512 segments). This also works on curved parts inside groups. Use Surface → Facets or Wireframe to inspect the exact mesh exported to STL. Smooth changes only lighting. STL always contains flat triangles.</p></details><details><summary>Workplane and appearance</summary><p>Use Theme on the main toolbar to change the editor’s colors. Open the menu named after your project to rename it. Use the arrows at the edges of the workplane to collapse either sidebar.</p><p><b>Adaptive grid:</b> grid spacing changes automatically with zoom and camera angle to keep lines readable. The spacing appears beside Grid in the bottom bar. Snap stays independent, so a coarse-looking grid can still support precise moves. The accelerated renderer draws an anti-aliased grid directly on the workplane; compatibility mode limits the line count.</p><p><b>Workplane and units:</b> the default bed is 256 × 256 mm. Open Workplane settings in the bottom bar for 20 printer presets or custom dimensions and the default resolution of new curves. Switch Units to inches to convert dimensions, positions, snap choices and tape measurements. Physical size stays unchanged; STL remains in millimeters for slicers.</p></details><details><summary>Projects, export and offline use</summary><p>Save project keeps editable shapes. STL exports visible solids only, in millimeters; use Union to cut holes before export. Bundles export their solid parts without fusing overlaps. Hidden objects and uncombined holes are excluded. Projects autosave to the project library on this device. Move to Trash removes a project from the library; Show Trash lets you restore it. Deleting the active project safely opens another project. Open shows saved previews and can import an exported .littlecad file; importing keeps the original project and resolves duplicate names. Export project saves a portable editable copy. Ctrl/⌘ + S saves locally. Works locally and offline after one successful online visit. Your designs stay on this device. You can install littleCAD using your browser’s app-install option.</p><p class="hint">Boolean modeling uses a triangle mesh engine; inspect complex cuts in your slicer before printing. Modeling, text, generators and STL export run on your device. An initial online visit prepares offline access. Built with Three.js and three-bvh-csg (MIT), Manifold (Apache-2.0), OpenType.js (MIT), and Roboto (OFL).</p></details></dialog>
+<script>/*APP*/</script></body></html>

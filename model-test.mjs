@@ -1,0 +1,22 @@
+import assert from 'node:assert/strict';
+import * as T from 'three';
+import {STLExporter} from 'three/addons/exporters/STLExporter.js';
+import {buildGroup,booleanGeometry,meshVolume,groupSources,serializeObject,deserializeObject,exportableSolids,leafMeshes,disposeModel} from './src/model.mjs';
+const box=(x=0)=>{const o=new T.Mesh(new T.BoxGeometry(20,20,20));o.position.set(x,0,10);o.userData={name:'Box',hole:false,color:x?'#d4a475':'#9bb875'};return o};
+const approx=(a,b)=>assert.ok(Math.abs(a-b)<.02,`${a} != ${b}`);
+let checks=0;
+const a=box(),b=box(10);
+for(const [kind,expected] of [['union',12000],['intersection',4000]]){const group=buildGroup([a,b],kind);approx(meshVolume(group.geometry),expected);const parts=groupSources(group);assert.equal(parts.length,2);approx(parts[1].position.x,10);checks++}
+const disjoint=box(80),bundle=buildGroup([a,disjoint],'bundle');assert.equal(bundle.children.length,2);assert.equal(bundle.children[1].userData.color,disjoint.userData.color);assert.equal(exportableSolids([bundle]).length,2);checks++;
+assert.throws(()=>buildGroup([a,disjoint],'intersection'),/No shared volume/);const unionDisjoint=buildGroup([a,disjoint],'union');approx(meshVolume(unionDisjoint.geometry),16000);checks++;
+const equal=buildGroup([a,box()],'union');approx(meshVolume(equal.geometry),8000);checks++;
+const touching=box(20);approx(meshVolume(buildGroup([a,touching],'union').geometry),16000);assert.throws(()=>buildGroup([a,touching],'intersection'),/No shared volume/);checks++;
+const plate=new T.Mesh(new T.BoxGeometry(54,38,8));plate.position.z=4;plate.userData={color:'#9bb875',hole:false};const cutter=new T.Mesh(new T.CylinderGeometry(7,7,16,48).rotateX(Math.PI/2));cutter.position.z=4;cutter.userData={hole:true,color:'#d4a475'};const expected=54*38*8-(24*Math.sin(2*Math.PI/48)*49)*8;approx(meshVolume(booleanGeometry([plate,cutter])),expected);checks++;
+const mixed=buildGroup([plate,cutter],'bundle');assert.equal(mixed.children.length,2);assert.equal(exportableSolids([mixed]).length,1);approx(meshVolume(buildGroup([mixed],'union').geometry),expected);checks++;
+const wholeHole=box();wholeHole.userData.hole=true;assert.throws(()=>buildGroup([a,wholeHole],'union'),/holes remove/);assert.equal(a.geometry.attributes.position.count,24);checks++;
+const h1=box(),h2=box(10);h1.userData.hole=h2.userData.hole=true;const holeUnion=buildGroup([h1,h2],'union');assert.equal(holeUnion.userData.hole,true);approx(meshVolume(holeUnion.geometry),12000);assert.equal(exportableSolids([holeUnion]).length,0);checks++;
+const nested=buildGroup([bundle,box(140)],'bundle');nested.position.add(new T.Vector3(20,30,40));nested.rotation.z=.4;nested.scale.set(1.5,1.5,1.5);nested.updateMatrixWorld(true);const restored=deserializeObject(serializeObject(nested));assert.equal(leafMeshes([restored]).length,3);const before=new T.Box3().setFromObject(nested),after=new T.Box3().setFromObject(restored);approx(before.min.distanceTo(after.min),0);approx(before.max.distanceTo(after.max),0);const parts=groupSources(restored);assert.equal(parts.length,2);approx(new T.Box3().setFromObject(parts[0]).min.distanceTo(new T.Box3().setFromObject(restored.children[0]).min),0);checks++;
+const converted=buildGroup(groupSources(mixed),'union');approx(meshVolume(converted.geometry),expected);const round=deserializeObject(serializeObject(converted));approx(meshVolume(round.geometry),meshVolume(converted.geometry));checks++;
+for(const primitive of [new T.BoxGeometry(),new T.SphereGeometry(),new T.CylinderGeometry()]){const old={geometry:primitive.toJSON(),matrix:new T.Matrix4().toArray(),data:{}};assert.equal(deserializeObject(old).geometry.attributes.position.count,primitive.attributes.position.count)}checks++;
+const stlGroup=new T.Group();exportableSolids([nested]).forEach(o=>stlGroup.add(deserializeObject(serializeObject(o))));stlGroup.updateMatrixWorld(true);const stl=new STLExporter().parse(stlGroup,{binary:true});assert.equal(stl.byteLength,84+50*stl.getUint32(80,true));assert.equal(stl.getUint32(80,true),36);checks++;
+console.log(`${checks} modeling scenarios passed: union, intersection, identical/touching/disjoint parts, holes, nested bundles, transforms, source restoration, legacy/current projects, and STL.`);

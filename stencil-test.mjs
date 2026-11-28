@@ -1,0 +1,33 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import Module from 'manifold-3d';
+import opentype from 'opentype.js';
+import * as T from 'three';
+import {initializeGenerators,generatorDefaults,buildParametricGeometry,previewTextStencil} from './src/parametric.mjs';
+import {serializeObject,deserializeObject,retessellate} from './src/model.mjs';
+const engine=await Module();engine.setup();
+const font=style=>{const b=fs.readFileSync('node_modules/@fontsource/roboto/files/roboto-latin-'+style+'-normal.woff');return opentype.parse(b.buffer.slice(b.byteOffset,b.byteOffset+b.byteLength))};
+initializeGenerators(engine,{regular:font(400),bold:font(700)});
+let count=0;
+for(const font of ['regular','bold'])for(const text of ['P','B','O','A','D','R','8','a','e','g','Q','Hello','P B\nA O'])for(const direction of ['auto','left','right','top','bottom']){
+ const p={...generatorDefaults('text',32),font,text,size:20,stencil:true,bridgeWidth:1.2,bridgeDirection:direction};
+ const result=buildParametricGeometry('text',p),g=result.geometry;
+ const mesh=new engine.Mesh({numProp:3,vertProperties:g.attributes.position.array,triVerts:g.index.array});mesh.merge();
+ const cutter=new engine.Manifold(mesh);
+ assert.equal(cutter.status(),'NoError');
+ g.computeBoundingBox();const size=g.boundingBox.getSize(new T.Vector3());
+ const plate=engine.Manifold.cube([size.x+10,size.y+10,2],true);
+ const cut=plate.subtract(cutter);
+ const parts=cut.decompose();assert.equal(parts.length,1,font+' '+text+' '+direction+' must leave one connected plate');
+ for(const part of parts)part.delete();cut.delete();plate.delete();cutter.delete();
+ count++;
+}
+const p={...generatorDefaults('text',32),text:'B',stencil:true};
+const r=buildParametricGeometry('text',p),o=new T.Mesh(r.geometry);o.userData={parametric:{kind:'text',params:r.params,stats:r.stats}};
+const restored=deserializeObject(serializeObject(o));
+assert.equal(restored.userData.parametric.params.stencil,true);
+assert.equal(retessellate(restored,64).userData.parametric.params.bridgeWidth,1.2);
+assert.equal(previewTextStencil({...p,text:'XYZ'}).bridges,0);
+assert.equal(previewTextStencil(p).bridges,2);
+assert.throws(()=>buildParametricGeometry('text',{...p,bridgeWidth:0}),/bridgeWidth/);
+console.log(count+' stencil cuts leave a single connected plate; save/load, resolution rebuild, preview and validation passed.');

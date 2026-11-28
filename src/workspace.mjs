@@ -1,0 +1,7 @@
+import {getPrinterPreset} from './printer-presets.mjs';
+export const defaults=()=>({widthMm:256,depthMm:256,units:'mm',defaultSegments:128,meshView:'facets',snapMm:1,gridVisible:true,printerId:'bambu-p1p',buildHeightMm:256});
+export const unitFactor=units=>units==='in'?25.4:1;
+export const toDisplay=(mm,units)=>mm/unitFactor(units);
+export const toMillimeters=(value,units)=>Number(value)*unitFactor(units);
+export function normalizeSettings(data={}){const s={...defaults(),...data};for(const key of ['widthMm','depthMm']){s[key]=Number(s[key]);if(!Number.isFinite(s[key])||s[key]<1||s[key]>10000)throw Error('Workplane dimensions must be between 1 and 10,000 mm (0.03937–393.70 in).')}const preset=getPrinterPreset(s.printerId);if(!preset||preset.widthMm!==s.widthMm||preset.depthMm!==s.depthMm){s.printerId='';s.buildHeightMm=null}else s.buildHeightMm=preset.heightMm;if(!['mm','in'].includes(s.units))s.units='mm';if(!['facets','smooth','wireframe'].includes(s.meshView))s.meshView='facets';if(!Number.isInteger(s.defaultSegments)||s.defaultSegments<8||s.defaultSegments>512)s.defaultSegments=128;if(!Number.isFinite(Number(s.snapMm))||s.snapMm<0)s.snapMm=1;s.snapMm=Number(s.snapMm);return s}
+export function gridPoints(width,depth,step){const points=[];for(let x=Math.ceil(-width/2/step)*step;x<=width/2+1e-7;x+=step)points.push(x,-depth/2,.005,x,depth/2,.005);for(let y=Math.ceil(-depth/2/step)*step;y<=depth/2+1e-7;y+=step)points.push(-width/2,y,.005,width/2,y,.005);return points}

@@ -1,0 +1,18 @@
+import assert from 'node:assert/strict';
+import Module from 'manifold-3d';
+import * as T from 'three';
+import {extrudeSVGArtwork} from './src/svg-import.mjs';
+import {meshVolume,serializeObject,deserializeObject} from './src/model.mjs';
+const kernel=await Module();kernel.setup();
+const artwork={width:10,height:10,polygons:[[[0,0],[10,0],[10,10],[0,10]],[[3,3],[3,7],[7,7],[7,3]]]};
+const g=extrudeSVGArtwork(artwork,20,3,kernel);
+assert.ok(Math.abs(meshVolume(g)-(400-64)*3)<.001);
+assert.deepEqual(g.boundingBox.getSize(new T.Vector3()).toArray(),[20,20,3]);
+assert.equal(g.boundingBox.getCenter(new T.Vector3()).length(),0);
+const m=new kernel.Mesh({numProp:3,vertProperties:g.attributes.position.array,triVerts:g.index.array});m.merge();
+const solid=new kernel.Manifold(m);assert.equal(solid.status(),'NoError');solid.delete();
+const o=new T.Mesh(g);o.userData={importedSVG:true,recipePart:true};
+assert.equal(deserializeObject(serializeObject(o)).userData.importedSVG,true);
+assert.throws(()=>extrudeSVGArtwork(artwork,0,3,kernel),/Width/);
+assert.throws(()=>extrudeSVGArtwork(artwork,20,-3,kernel),/Depth/);
+console.log('SVG extrusion dimensions, holes, closed topology, save roundtrip and validation passed.');
