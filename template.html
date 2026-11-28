@@ -449,7 +449,7 @@ body:has(#rightPanel:focus-within) #unifiedHandles{display:none}
 #svgImportDialog .image-check[hidden]{display:none!important}
 #svgImportDialog #svgCode{width:100%;font:inherit}
 #svgImportDialog #svgFilename{margin-left:8px;overflow-wrap:anywhere}
-.image-preview-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:12px 0}
+.image-preview-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:12px 0;position:sticky;top:0;z-index:1;background:var(--panel);padding:8px 0}
 .image-preview-grid h3{margin:0 0 6px;font-size:14px}
 .image-stage{height:240px;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--canvas);display:grid;place-items:center;color:var(--muted);min-width:0}
 .image-stage img{width:100%;height:100%;object-fit:contain;min-width:0;min-height:0}
@@ -457,7 +457,13 @@ body:has(#rightPanel:focus-within) #unifiedHandles{display:none}
 #imageWarnings{padding-left:20px;margin:6px 0}
 #imageEditCard button{width:100%}
 #svgImportDialog .image-actions{position:sticky;bottom:0;background:var(--panel);padding:10px 0;z-index:2}
+.image-smart-panel{border:1px solid var(--line);border-radius:12px;padding:14px;margin:16px 0 12px;background:var(--panel)}
+.image-smart-heading{display:flex;align-items:center;justify-content:space-between;gap:8px}.image-smart-heading h3{margin:0;font-size:16px}
+.image-smart-panel p{margin:8px 0;overflow-wrap:anywhere}.image-presets{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:12px 0}
+.image-presets button{min-height:40px;white-space:normal;padding:6px;font-weight:600}.image-presets button[aria-pressed=true]{background:var(--accent)!important;color:var(--ink)!important;border-color:var(--accent)!important;box-shadow:none}
+.image-knobs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 20px;margin:12px 0}.image-knobs label{display:grid;min-width:0;gap:2px;color:var(--text);font-size:14px}.image-knobs label>span{display:flex;justify-content:space-between;gap:8px}.image-knobs output{font-variant-numeric:tabular-nums;color:var(--muted)}.image-knobs input{width:100%;min-height:30px;accent-color:var(--accent);margin:0}.image-knob-ends{color:var(--muted)}#imageAdvanced{border:1px solid var(--line);border-radius:10px;padding:12px;margin:12px 0}#imageAdvanced summary{cursor:pointer;font-weight:650}
 @media(max-width:600px){#svgImportDialog .image-fields{grid-template-columns:repeat(2,minmax(0,1fr))}.image-preview-grid{gap:6px}.image-stage{height:160px}.image-preview-grid h3{font-size:12px}}
+@media(max-width:600px){.image-presets{grid-template-columns:repeat(2,minmax(0,1fr))}.image-smart-panel{padding:10px}.image-knobs{gap:10px 12px}.image-knobs label{font-size:13px}.image-stage{height:clamp(105px,20dvh,160px)}}
 </style></head><body>
 <svg aria-hidden="true" width="0" height="0" style="position:absolute;pointer-events:none"><defs>
 <symbol id="littlecad-mark" viewBox="0 0 49 61"><path d="M2 16.8 27.7 1.3q1.1-.7 2.3 0l17 10.4q1.3.9 0 1.8L20.7 29q-1 .6-2 0L2 18.7q-1.4-.9 0-1.9Z"/><path d="m1 20.3 17.7 10.6v26.4L2.5 47.5Q1 46.6 1 45Z"/><path d="m21 52.3 8.3-5v-9.2q0-1.1 1-1.7l15.5-9.3q2-1.2 2 1.1v15.5q0 1.5-1.3 2.4L23 59.5q-2 1-2-1Z"/></symbol>

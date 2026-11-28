@@ -84,7 +84,9 @@ export function convertImage(kernel,image,data,vectorArt=null){
    if(order!==p.iteration)warnings.push('Height variation uses at most five iterations for responsiveness.');
    const sample=(x,y)=>values[Math.min(ny-1,Math.floor((y+.5)*ny/n))*nx+Math.min(nx-1,Math.floor((x+.5)*nx/n))];
    const path=Array.from({length:total},(_,i)=>{const [x,y]=hilbertPoint(order,i);return {pt:[(x+.5)*W/n-W/2,(y+.5)*H/n-H/2],d:sample(x,y)}});
-   let i=0;while(i<path.length-1){const a=path[i],skip=p.hilbertStyle==='density'?1+Math.floor((1-a.d)*7):1,j=Math.min(path.length-1,i+skip),b=path[j],d=(a.d+b.d)/2;
+   let i=0;while(i<path.length-1){const a=path[i];let skip=1;
+    if(p.hilbertStyle==='density'){const limit=1+Math.floor((1-a.d)*7);while(skip<limit&&i+skip+1<path.length&&Math.abs(path[i+skip].d-a.d)<.12&&Math.abs(path[i+skip+1].d-a.d)<.12)skip++}
+    const j=Math.min(path.length-1,i+skip),b=path[j],d=(a.d+b.d)/2;
     const w=p.hilbertStyle==='thickness'?p.minLine+(p.maxLine-p.minLine)*d:p.minLine,h=p.hilbertStyle==='height'?Math.max(.1,Math.round(d*7+1)/8*p.depth):p.depth;
     const width=Math.min(w,step*.92);smallest=Math.min(smallest,width);add(capsule(a.pt,b.pt,width),h);detail++;i=j}
    if(p.maxLine>step*.92)warnings.push('Line width was capped to preserve space between curve tracks.');
