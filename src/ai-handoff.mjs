@@ -12,6 +12,7 @@ export function installAiHandoff($,template) {
       ? 'I will attach a reference image in this chat. Wait for the image before generating JSON, then model the object shown.'
       : description.value.trim();
     $('aiNext').disabled=!subject;tabs[1].disabled=!subject;
+    $('aiAcceptExample').disabled=Boolean(description.value.trim())||image.checked||!description.placeholder;
     const prompt=template.split('\nMy object:')[0]+'\nMy object: '+subject;
     promptBox.value=subject?prompt:'';
     for(const link of $('aiProviders').querySelectorAll('a')){
@@ -44,6 +45,13 @@ export function installAiHandoff($,template) {
   $('aiJsonBack').onclick=()=>showStep(jsonBack===2&&!tabs[1].disabled?2:1);
   tabs.forEach((tab,i)=>{tab.onclick=()=>{if(i===2)jsonBack=step===1?1:2;showStep(i+1)};tab.onkeydown=e=>{if(!['ArrowLeft','ArrowRight','Home','End'].includes(e.key))return;e.preventDefault();const enabled=tabs.filter(t=>!t.disabled),index=enabled.indexOf(tab),next=e.key==='Home'?enabled[0]:e.key==='End'?enabled.at(-1):enabled[(index+(e.key==='ArrowRight'?1:-1)+enabled.length)%enabled.length];next.click();next.focus()}});
   image.onchange=text.onchange=description.oninput=update;
+  function acceptExample(){
+    if(image.checked||description.value.trim()||!description.placeholder)return false;
+    description.value=description.placeholder;update();description.focus({preventScroll:true});
+    description.setSelectionRange(description.value.length,description.value.length);return true;
+  }
+  description.onkeydown=e=>{if(e.key==='Tab'&&!e.shiftKey&&!e.altKey&&!e.ctrlKey&&!e.metaKey&&!e.isComposing&&acceptExample())e.preventDefault()};
+  $('aiAcceptExample').onclick=acceptExample;
   $('aiExample').onclick=()=>{newExample();description.focus()};
   json.oninput=()=>{$('recipeStatus').textContent=''};
   $('copyRecipePrompt').onclick=async()=>{
