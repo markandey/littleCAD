@@ -1,0 +1,18 @@
+import assert from 'node:assert/strict';
+import {aiExamples,randomAiExample} from './src/ai-examples.mjs';
+import {installAiHandoff} from './src/ai-handoff.mjs';
+import {readFileSync} from 'node:fs';
+const html=readFileSync(new URL('./template.html',import.meta.url),'utf8');
+assert.equal(aiExamples.length,100);assert.equal(new Set(aiExamples).size,100);assert.notEqual(randomAiExample(aiExamples[0],()=>0),aiExamples[0]);
+assert(!html.includes('id="aiIdea"'));assert(html.includes('id="aiThird"'));
+const links=['https://chatgpt.com/','https://grok.com/','https://claude.ai/new'].map(chat=>({dataset:{chat},focus(){}}));
+const elements=new Map();const $=id=>{if(!elements.has(id))elements.set(id,{value:'',checked:false,hidden:false,disabled:false,open:false,attrs:{},focus(){},setAttribute(k,v){this.attrs[k]=v},querySelectorAll(){return links},querySelector(){return links[0]},showModal(){this.open=true},close(){this.open=false},click(){this.onclick?.()}});return elements.get(id)};
+const wizard=installAiHandoff($,'Schema\nMy object: placeholder');
+assert.equal($('aiDescription').value,'');assert(aiExamples.includes($('aiDescription').placeholder));assert($('aiNext').disabled);assert($('aiTab2').disabled);
+$('importRecipe').click();assert.equal($('aiTab1').attrs['aria-selected'],'true');
+$('aiDescription').value='A 40 mm coaster';$('aiDescription').oninput();assert(!$('aiNext').disabled);$('aiNext').click();assert(!$('aiSecond').hidden);assert.equal(new URL(links[0].href).searchParams.get('q'),'Schema\nMy object: A 40 mm coaster');
+$('aiToJson').click();assert(!$('aiThird').hidden);$('recipeInput').value='test JSON';$('aiJsonBack').click();assert(!$('aiSecond').hidden);$('aiToJson').click();assert.equal($('recipeInput').value,'test JSON');
+wizard.reset();assert(!$('aiFirst').hidden);assert.equal($('recipeInput').value,'');assert.equal($('aiDescription').value,'');assert($('aiUseText').checked);assert($('aiNext').disabled);
+$('aiSkip').click();assert(!$('aiThird').hidden);$('aiJsonBack').click();assert(!$('aiFirst').hidden);
+$('aiUseImage').checked=true;$('aiUseText').checked=false;$('aiUseImage').onchange();assert(!$('aiNext').disabled);assert($('aiTextChoice').hidden);$('aiNext').click();assert(new URL(links[0].href).searchParams.get('q').includes('Wait for the image'));
+console.log('100 examples, placeholder-only prompts, image flow, three steps, skip, back and successful reset passed.');

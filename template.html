@@ -368,7 +368,7 @@ body:has(#rightPanel:focus-within) #unifiedHandles{display:none}
  dialog:modal .switches{flex-wrap:wrap;gap:8px}
  dialog:modal .switches button{flex:1 1 120px}
  dialog:modal .switches .primary{flex:1 1 100%}
- dialog:modal :is(#aiFirst,#aiSecond)> .switches,
+ dialog:modal :is(#aiFirst,#aiSecond,#aiThird)> .switches,
  dialog:modal:is(#generatorDialog,#workspaceDialog)> .switches{position:sticky;bottom:-16px;z-index:2;padding:10px 0 8px;background:var(--panel);border-top:1px solid var(--line)}
  dialog:modal :is(input[type=checkbox],input[type=radio]){width:18px;height:18px;vertical-align:middle;accent-color:var(--accent)}
  dialog:modal :is(.ai-heading,.share-heading,.library-heading,.guide-head){position:sticky;top:-16px;z-index:3;background:var(--panel);padding:8px 0;gap:8px;align-items:center}
@@ -464,6 +464,11 @@ body:has(#rightPanel:focus-within) #unifiedHandles{display:none}
 .image-knobs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 20px;margin:12px 0}.image-knobs label{display:grid;min-width:0;gap:2px;color:var(--text);font-size:14px}.image-knobs label>span{display:flex;justify-content:space-between;gap:8px}.image-knobs output{font-variant-numeric:tabular-nums;color:var(--muted)}.image-knobs input{width:100%;min-height:30px;accent-color:var(--accent);margin:0}.image-knob-ends{color:var(--muted)}#imageAdvanced{border:1px solid var(--line);border-radius:10px;padding:12px;margin:12px 0}#imageAdvanced summary{cursor:pointer;font-weight:650}
 @media(max-width:600px){#svgImportDialog .image-fields{grid-template-columns:repeat(2,minmax(0,1fr))}.image-preview-grid{gap:6px}.image-stage{height:160px}.image-preview-grid h3{font-size:12px}}
 @media(max-width:600px){.image-presets{grid-template-columns:repeat(2,minmax(0,1fr))}.image-smart-panel{padding:10px}.image-knobs{gap:10px 12px}.image-knobs label{font-size:13px}.image-stage{height:clamp(105px,20dvh,160px)}}
+#recipeDialog{width:min(620px,94vw);max-width:94vw}#recipeDialog .ai-heading h2{font-size:21px;letter-spacing:0;text-transform:none}#recipeDialog h3{font-size:17px;margin:18px 0 10px}#recipeDialog p,#recipeDialog label{font-size:14px;line-height:1.55}
+.ai-steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:18px 0;border-bottom:1px solid var(--line);padding-bottom:10px}.ai-steps button{display:flex;align-items:center;justify-content:center;gap:8px;min-width:0;min-height:48px;padding:7px;white-space:normal;color:var(--muted);background:var(--panel);border-color:transparent}.ai-steps button span{display:grid;place-items:center;min-width:25px;height:25px;border-radius:50%;border:1px solid var(--line);font-weight:750}.ai-steps button[aria-selected=true]{background:var(--raised)!important;color:var(--text)!important;border-color:var(--accent)!important;box-shadow:none}.ai-steps button[aria-selected=true] span{background:var(--accent);color:var(--ink);border-color:var(--accent)}
+.ai-source-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:12px 0 18px}.ai-source-options label{display:flex!important;align-items:center;gap:8px;border:1px solid var(--line);border-radius:10px;padding:12px;cursor:pointer;background:var(--raised);min-width:0}.ai-source-options label:has(input:checked){border:2px solid var(--accent);padding:11px}.ai-source-options input{flex:none;accent-color:var(--accent)}.ai-source-options span{display:grid;gap:3px}.ai-source-options small{font-size:12px;color:var(--muted)}
+#recipeDialog #aiDescription{min-height:128px;font:inherit;font-size:15px}#aiDescription::placeholder{color:var(--muted);opacity:.85}.ai-example-row{display:flex;gap:8px;align-items:center;justify-content:space-between;margin-top:8px}.ai-example-row button{flex:none;font-size:12px}.ai-step-actions{margin-top:20px}.ai-step-actions button{min-height:44px}#aiProviders{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:16px 0}#aiProviders a{display:grid;place-items:center;min-height:48px;text-align:center;font-weight:650}#copyRecipePrompt{width:100%;min-height:44px}#recipeDialog #recipeInput{min-height:190px}#recipeDialog #recipePrompt{min-height:160px}
+@media(max-width:600px){.ai-steps{gap:3px;margin:12px 0}.ai-steps button{flex-direction:column;gap:4px;padding:6px 2px;font-size:12px!important}.ai-source-options{gap:6px}.ai-source-options label{padding:9px;align-items:start}.ai-source-options label:has(input:checked){padding:8px}.ai-source-options b{font-size:13px}.ai-example-row{align-items:start;flex-wrap:wrap}.ai-example-row button{min-height:44px}.ai-step-actions{margin-top:14px}}
 </style></head><body>
 <svg aria-hidden="true" width="0" height="0" style="position:absolute;pointer-events:none"><defs>
 <symbol id="littlecad-mark" viewBox="0 0 49 61"><path d="M2 16.8 27.7 1.3q1.1-.7 2.3 0l17 10.4q1.3.9 0 1.8L20.7 29q-1 .6-2 0L2 18.7q-1.4-.9 0-1.9Z"/><path d="m1 20.3 17.7 10.6v26.4L2.5 47.5Q1 46.6 1 45Z"/><path d="m21 52.3 8.3-5v-9.2q0-1.1 1-1.7l15.5-9.3q2-1.2 2 1.1v15.5q0 1.5-1.3 2.4L23 59.5q-2 1-2-1Z"/></symbol>
@@ -515,144 +520,26 @@ body:has(#rightPanel:focus-within) #unifiedHandles{display:none}
 <footer class="footer" id="workspaceControls"><h2 class="phone-settings-heading">Workspace settings</h2><span id="status">Ready</span><div class="spacer"></div><label>Surface <select id="meshView" aria-label="Surface preview"><option value="facets">Facets</option><option value="smooth">Smooth</option><option value="wireframe">Wireframe</option></select></label><label>Units <select id="units" aria-label="Units"><option value="mm">mm</option><option value="in">inches</option></select></label><label title="Grid spacing adapts to zoom. Object snapping stays at the Snap setting."><input type="checkbox" id="grid" checked> Grid <span id="gridScale" class="hint">auto</span></label><label>Snap <select id="snap" aria-label="Snap distance"></select><span data-unit>mm</span></label><button id="workspaceSettings" class="smallbtn">Workplane: <span id="planeSize">256 × 256 mm</span> ⚙</button></footer><nav id="phoneTabs" aria-label="Workspace pages"><button data-mobile-page="shapes" aria-controls="leftPanel" aria-pressed="false">Shapes</button><button data-mobile-page="canvas" aria-controls="viewport" aria-pressed="true">Canvas</button><button data-mobile-page="inspector" aria-controls="rightPanel" aria-pressed="false">Inspector</button><button data-mobile-page="settings" aria-label="Settings" title="Settings" aria-controls="workspaceControls" aria-pressed="false"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#lc-gear"/></svg></button></nav><div id="toast"></div><input type="file" id="file" accept=".littlecad,.formforge,.json" hidden>
 <div id="projectTransition" class="project-transition" hidden><div><b id="projectTransitionText">Opening your projects…</b><p class="hint">Your designs stay on this device.</p></div></div><dialog id="recipeDialog" aria-labelledby="recipeHeading">
 <div class="ai-heading"><h2 id="recipeHeading">AI Build</h2><button id="closeRecipe" aria-label="Close AI Build">×</button></div>
-<div id="aiFirst"><h3>1. Describe the object</h3>
-<label class="ai-image-choice"><input id="aiUseImage" type="checkbox"> I will attach an image in chat</label>
-<div id="aiTextChoice"><label for="aiIdea">Build ideas</label>
-<select id="aiIdea"><option value="">Choose an idea or describe your own</option>
-<optgroup label="Kitchen">
-<option data-description="spring arms and broad jaws for closing an open snack bag">Bag clip</option>
-<option data-description="a ventilated cradle with drainage slots for a kitchen sponge">Sponge holder</option>
-<option data-description="raised ribs and drain slots to keep a bar of soap dry">Soap dish</option>
-<option data-description="two upright sides on a flat base to hold folded napkins">Napkin holder</option>
-<option data-description="a flat circular base with a shallow rim for catching drips">Coaster</option>
-<option data-description="a cylindrical pocket on a stable base to support a drinking cup">Cup holder</option>
-<option data-description="a wide hollow mouth tapering to an open pouring spout">Kitchen funnel</option>
-<option data-description="an open bowl with a short handle for scooping dry ingredients">Measuring scoop</option>
-<option data-description="separate long compartments for utensils in a drawer">Utensil organizer</option>
-<option data-description="an upright spindle on a broad base for a paper towel roll">Paper towel holder</option>
-</optgroup>
-<optgroup label="Bathroom">
-<option data-description="separate brush openings and a draining base">Toothbrush holder</option>
-<option data-description="a narrow slot that grips the flattened end of a toothpaste tube">Toothpaste squeezer</option>
-<option data-description="a forked rest that supports a razor by its head">Razor holder</option>
-<option data-description="an open basket with drainage slots for shower bottles">Shower caddy</option>
-<option data-description="a mounting plate and an upturned arm for a towel loop">Towel hook</option>
-<option data-description="a wall plate and an open-ended arm for sliding on a toilet roll">Toilet paper holder</option>
-<option data-description="a narrow upright cup for storing cotton swabs">Cotton swab container</option>
-<option data-description="a stable open pocket that holds a hairbrush handle down">Hairbrush holder</option>
-<option data-description="a curved open loop that connects a curtain eyelet to a rod">Shower curtain hook</option>
-<option data-description="a wall-mounted ledge with a retaining lip and drainage openings">Bathroom shelf</option>
-</optgroup>
-<optgroup label="Office &amp; Desk">
-<option data-description="a stable desk cup with an open top for pens">Pen holder</option>
-<option data-description="a backrest and front lip that hold a phone upright">Phone stand</option>
-<option data-description="a wide backrest and ledge that support a tablet">Tablet stand</option>
-<option data-description="a small base with an open channel that captures a cable">Cable clip</option>
-<option data-description="an upright post with a broad saddle for a headphone band">Headphone stand</option>
-<option data-description="a shallow tray with front and back supports for business cards">Business card holder</option>
-<option data-description="a square recess and a finger notch for lifting sticky notes">Sticky note holder</option>
-<option data-description="an open tray divided into compartments for desk supplies">Desk drawer organizer</option>
-<option data-description="matching feet with recessed tops for a monitor base">Monitor riser feet</option>
-<option data-description="a weighted-profile base with an upright slot for a closed laptop">Laptop vertical stand</option>
-</optgroup>
-<optgroup label="Living Room &amp; Decor">
-<option data-description="a decorative hollow vessel with an open neck and closed base">Decorative vase</option>
-<option data-description="an open planter with a drainage hole in the bottom">Flower pot</option>
-<option data-description="an upright pocket with a low front edge for easy remote access">Remote control holder</option>
-<option data-description="a rectangular border with an open viewing window and rear photo recess">Picture frame</option>
-<option data-description="a circular frame with a central opening for a clock mechanism">Wall clock frame</option>
-<option data-description="a low decorative cup sized for a battery-powered LED tealight">LED candle holder</option>
-<option data-description="an upright panel joined to a foot that slides beneath books">Bookend</option>
-<option data-description="a small geometric animal figure on a flat base">Decorative figurine</option>
-<option data-description="a raised geometric motif on a flat-backed wall plaque">Wall art</option>
-<option data-description="a raised platform with stable feet for a plant pot">Plant stand</option>
-</optgroup>
-<optgroup label="Bedroom &amp; Closet">
-<option data-description="a divided tray for separating small pieces of jewelry">Jewelry organizer</option>
-<option data-description="an upright tapered post on a small base for stacking rings">Ring holder</option>
-<option data-description="a curved support on a pedestal for displaying a wristwatch">Watch stand</option>
-<option data-description="a hanging bar with several pegs for belt buckles">Belt hanger</option>
-<option data-description="a hanger with smooth openings for threading scarves">Scarf hanger</option>
-<option data-description="a freestanding partition with feet to separate drawer contents">Drawer divider</option>
-<option data-description="a split ring that fits over a closet rod to mark clothing sections">Closet rod separator</option>
-<option data-description="a link with an upper opening and lower hook for cascading two hangers">Hanger connector</option>
-<option data-description="a phone cradle with a cable opening for bedside charging">Bedside phone dock</option>
-<option data-description="a raised bridge support and base for resting folded eyeglasses">Glasses stand</option>
-</optgroup>
-<optgroup label="Garage &amp; Workshop">
-<option data-description="a rack with spaced shaft openings that support screwdriver handles">Screwdriver holder</option>
-<option data-description="a block with graduated holes for storing drill bits upright">Drill bit organizer</option>
-<option data-description="a slotted rack with progressively wider slots for wrench handles">Wrench organizer</option>
-<option data-description="a shallow tray with separate wells for sorting screws">Screw sorting tray</option>
-<option data-description="a screw-mounted plate with a projecting hook for a hand tool">Tool wall hook</option>
-<option data-description="a small parts cup with rear pegs for a perforated tool board">Pegboard accessory</option>
-<option data-description="a vertical rack with separate slots for sheets of sandpaper">Sandpaper holder</option>
-<option data-description="an open bin with a lowered front for reaching small parts">Small parts bin</option>
-<option data-description="a rack with individual cylindrical pockets for loose batteries">Battery storage rack</option>
-<option data-description="a base and spindle for storing tape rolls">Tape roll holder</option>
-</optgroup>
-<optgroup label="Laundry &amp; Cleaning">
-<option data-description="a wall-mounted clip with an open throat for a broom handle">Broom holder</option>
-<option data-description="a wall-mounted cradle that grips a mop handle above the floor">Mop holder</option>
-<option data-description="a drip-catching tray with a raised rim for a detergent measuring cup">Laundry detergent cup holder</option>
-<option data-description="an open ventilated basket with a handle for clothespins">Clothespin basket</option>
-<option data-description="a compact open-top collection bin for dryer lint">Dryer lint bin</option>
-<option data-description="a draining cup that holds a cleaning brush upright">Cleaning brush holder</option>
-<option data-description="a wall bracket with an open slot to support a spray bottle by its neck">Spray bottle hanger</option>
-<option data-description="a flat label plate with attachment slots for a laundry basket">Laundry basket label</option>
-<option data-description="a pair of winding posts on a base for storing an iron cord">Iron cord organizer</option>
-<option data-description="a small wall plate with an upturned hook for a cleaning cloth">Cleaning cloth hook</option>
-</optgroup>
-<optgroup label="Electronics &amp; Gadgets">
-<option data-description="a desktop dock with device slots and charging cable passages">Charging station</option>
-<option data-description="a central drum between two flanges for winding a cable">Cable spool</option>
-<option data-description="a desk block with rectangular slots for USB drives">USB drive holder</option>
-<option data-description="a wall-mounted cradle with a cable opening for a smart speaker">Smart speaker mount</option>
-<option data-description="a ventilated platform that elevates a router and clears its cables">Wi-Fi router stand</option>
-<option data-description="a slim removable clip that fits over a webcam lens">Webcam cover</option>
-<option data-description="a desktop cradle with two supports for a game controller">Game controller stand</option>
-<option data-description="a shallow pocket with a finger notch for an earbud charging case">Earbud case holder</option>
-<option data-description="a mounting bracket with retaining lips that capture a power strip">Power strip mounting bracket</option>
-<option data-description="a comb with spaced channels for organizing HDMI cables">HDMI cable organizer</option>
-</optgroup>
-<optgroup label="Garden &amp; Plants">
-<option data-description="a small tapered pot with drainage holes for starting seedlings">Seed starter pot</option>
-<option data-description="a flat writing panel above a pointed stake for marking plants">Plant label</option>
-<option data-description="a hollow tapered spout with an open outlet for a watering can">Watering can spout</option>
-<option data-description="an open clip that loosely connects a plant stem to a trellis">Plant trellis clip</option>
-<option data-description="an open planter with evenly spaced hanging holes around its rim">Hanging planter</option>
-<option data-description="a mounted rack with open slots for garden tool handles">Garden tool holder</option>
-<option data-description="a ground stake with a rounded guide to route a garden hose">Hose guide</option>
-<option data-description="a stable stand with openings for propagation tubes">Plant propagation holder</option>
-<option data-description="a shallow divided box for organizing seed packets">Seed storage box</option>
-<option data-description="a low tray with a raised rim to collect runoff beneath a pot">Plant pot drainage tray</option>
-</optgroup>
-<optgroup label="Household Repairs &amp; Miscellaneous">
-<option data-description="a tapered wedge with a flat base for holding a door open">Door stopper</option>
-<option data-description="a rounded grip with a mounting boss and a screw pilot hole">Cabinet knob</option>
-<option data-description="a bridge-shaped pull with two mounting posts and screw holes">Drawer handle</option>
-<option data-description="a broad flat foot with a socket for the end of a furniture leg">Furniture foot</option>
-<option data-description="a wall plate with a row of upturned hooks for key rings">Wall-mounted key holder</option>
-<option data-description="a wall bracket with an open saddle to support a curtain rod">Curtain rod bracket</option>
-<option data-description="a spacer plate with a central spindle opening and fixing holes">Door handle spacer</option>
-<option data-description="a wall-mounted cleat with two horns for winding blind cord">Window blind cord cleat</option>
-<option data-description="a clip with a locating peg and a ledge to support a shelf edge">Shelf support clip</option>
-<option data-description="a flat rectangular plate with a switch opening and mounting holes">Light switch cover plate</option>
-</optgroup>
-</select>
-<div id="aiCustomObject"><label for="aiDescription">Describe your object</label>
-<textarea id="aiDescription" rows="2" placeholder="A wall hook, 40 mm wide, with two screw holes"></textarea></div>
+<nav class="ai-steps" role="tablist" aria-label="AI Build steps">
+<button type="button" id="aiTab1" role="tab" aria-controls="aiFirst"><span>1</span><b>Describe</b></button>
+<button type="button" id="aiTab2" role="tab" aria-controls="aiSecond"><span>2</span><b>AI bots</b></button>
+<button type="button" id="aiTab3" role="tab" aria-controls="aiThird"><span>3</span><b>Paste JSON</b></button>
+</nav>
+<div id="aiFirst" role="tabpanel" aria-labelledby="aiTab1"><h3>What would you like to make?</h3>
+<div class="ai-source-options" role="radiogroup" aria-label="Describe using">
+<label><input type="radio" name="aiSource" id="aiUseText" checked><span><b>Describe with text</b><small>Tell us about your idea</small></span></label>
+<label><input type="radio" name="aiSource" id="aiUseImage"><span><b>Use an image</b><small>Attach a photo in your AI chat</small></span></label>
 </div>
-<p id="aiPhotoHelp" class="hint" hidden>On the next step, open a chat and attach your reference photo there.</p>
-<div class="switches"><button id="aiSkip">I have JSON</button><button id="aiNext" class="primary">Next</button></div></div>
-<div id="aiSecond" hidden><h3 id="aiStepTitle">2. Build your model</h3>
-<div id="aiChats"><p id="aiInstructions"></p><div id="aiProviders"><a href="https://chatgpt.com/" data-chat="https://chatgpt.com/" target="_blank" rel="noopener noreferrer">ChatGPT ↗</a><a href="https://grok.com/" data-chat="https://grok.com/" target="_blank" rel="noopener noreferrer">Grok ↗</a><a href="https://claude.ai/new" data-chat="https://claude.ai/new" target="_blank" rel="noopener noreferrer">Claude ↗</a></div>
-<details id="aiPromptDetails"><summary>View or copy prompt</summary><textarea readonly id="recipePrompt" aria-label="Chat prompt"></textarea><button id="copyRecipePrompt">Copy prompt</button></details>
-<p id="aiStatus" role="status"></p></div>
-<label for="recipeInput">Model JSON</label>
-<textarea id="recipeInput" spellcheck="false" placeholder="Paste your model JSON here"></textarea>
-<p id="recipeStatus" role="status" aria-live="polite"></p>
-<div class="switches"><button id="aiBack">Back</button><button class="primary" id="buildRecipe">Add to workplane</button></div></div></dialog><dialog id="projectsDialog"><div class="library-heading"><div><h2>Your projects</h2><p id="libraryCount" class="hint"></p></div><button id="projectsClose" aria-label="Close project library">×</button></div><p class="hint">Autosaved on this device. Preview and open a saved project, or import an exported .littlecad file.</p><div class="library-tools"><input id="projectsSearch" type="text" placeholder="Search projects" aria-label="Search projects"><select id="projectsSort" aria-label="Sort projects"><option value="recent">Recently edited</option><option value="name">Name</option></select><button id="trashToggle">Show Trash</button><button id="importProject">Import project file</button></div><p id="libraryStatus" class="hint" role="status" aria-live="polite"></p><section id="importPreview" hidden><img id="importImage" hidden src="./icons/favicon.svg" alt="Imported project preview"><div><h3 id="importName"></h3><p id="importInfo" class="hint"></p><button id="importOpen" class="primary">Open imported project</button></div></section><div id="projectsGrid"></div><details class="hint" style="margin-top:18px"><summary>How automatic names work</summary><p>New projects combine one of 25 theme words with one of 25 model words: 50 reviewed words, 625 two-word combinations. If a name already exists, First, Second, Third, Fourth and later prefixes keep both projects.</p></details></dialog><dialog id="generatorDialog"><h2 id="generatorTitle" style="color:#dbfa86">Parametric maker</h2><p id="generatorIntro" class="hint"></p><div id="generatorFields" class="generator-fields"></div><p id="generatorPatternHint" class="hint"></p><p id="generatorError" class="generator-error" role="status" aria-live="polite"></p><div class="switches"><button id="generatorCancel">Cancel</button><button id="generatorApply" class="primary">Add to workplane</button></div></dialog><dialog id="workspaceDialog"><h2 style="color:#dbfa86">Workplane settings</h2><p class="hint">Resize the workplane without resizing or moving your objects.</p><label class="hint" for="printerPreset">Printer build plate</label><select id="printerPreset"></select><p id="printerPresetInfo" class="hint"></p><div class="fields" style="grid-template-columns:1fr 1fr"><div class="field"><label for="planeWidth">Width · <span data-unit>mm</span></label><input type="number" id="planeWidth" min="0.01" step="0.1" value="256"></div><div class="field"><label for="planeDepth">Depth · <span data-unit>mm</span></label><input type="number" id="planeDepth" min="0.01" step="0.1" value="256"></div></div><h3>New curved shapes</h3><label class="hint" for="defaultSegments">Default curve segments · 8–512</label><input type="number" id="defaultSegments" min="8" max="512" step="1" value="128"><p class="hint">Existing shapes keep their resolution. Change a selected shape in the inspector. Workplane, units, snap and preview settings save with your project.</p><p id="workspaceError" style="color:#ffb59e" role="status"></p><div class="switches"><button id="workspaceCancel">Cancel</button><button id="workspaceDefault">256 mm preset</button><button id="workspaceApply" class="primary">Apply settings</button></div></dialog><dialog id="aboutPage" aria-labelledby="aboutHeading"><svg class="cad-mark" viewBox="0 0 49 61" aria-hidden="true"><use href="#littlecad-mark"/></svg><h2 id="aboutHeading">About littleCAD</h2><p>Aria created littleCAD at age 11 using AI prompts, with help from her dad.</p><p>Build 3D models from simple shapes, work offline, and export your designs for 3D printing.</p><button class="primary" id="aboutBack">Back to studio</button></dialog><dialog id="stlExportDialog" aria-labelledby="stlExportHeading">
+<div id="aiTextChoice"><label for="aiDescription">Your idea</label><textarea id="aiDescription" rows="4"></textarea><div class="ai-example-row"><span class="hint">The example is just inspiration. Write in your own words, with sizes if you know them.</span><button id="aiExample" type="button">Another example</button></div></div>
+<p id="aiPhotoHelp" class="hint" hidden>On the next step, open your chosen AI bot and attach your reference photo there. You do not need to upload it to littleCAD.</p>
+<div class="switches ai-step-actions"><button id="aiSkip">I have JSON</button><button id="aiNext" class="primary">Continue</button></div></div>
+<div id="aiSecond" hidden role="tabpanel" aria-labelledby="aiTab2"><h3>Generate your model with AI</h3>
+<p id="aiInstructions"></p><div id="aiProviders"><a href="https://chatgpt.com/" data-chat="https://chatgpt.com/" target="_blank" rel="noopener noreferrer">ChatGPT</a><a href="https://grok.com/" data-chat="https://grok.com/" target="_blank" rel="noopener noreferrer">Grok</a><a href="https://claude.ai/new" data-chat="https://claude.ai/new" target="_blank" rel="noopener noreferrer">Claude</a></div>
+<button id="copyRecipePrompt" class="primary">Copy prompt</button><details id="aiPromptDetails"><summary>View generated prompt</summary><textarea readonly id="recipePrompt" aria-label="Chat prompt"></textarea></details><p id="aiStatus" role="status"></p>
+<div class="switches ai-step-actions"><button id="aiBack">Back</button><button id="aiToJson" class="primary">I have the JSON</button></div></div>
+<div id="aiThird" hidden role="tabpanel" aria-labelledby="aiTab3"><h3>Bring your model into littleCAD</h3><p class="hint">Copy the JSON response from your AI chat, then paste it here. littleCAD validates it before creating the model.</p>
+<label for="recipeInput">Model JSON</label><textarea id="recipeInput" spellcheck="false" rows="7" placeholder="Paste your model JSON here"></textarea>
+<p id="recipeStatus" role="status" aria-live="polite"></p><div class="switches ai-step-actions"><button id="aiJsonBack">Back</button><button class="primary" id="buildRecipe">Add to workplane</button></div></div></dialog><dialog id="projectsDialog"><div class="library-heading"><div><h2>Your projects</h2><p id="libraryCount" class="hint"></p></div><button id="projectsClose" aria-label="Close project library">×</button></div><p class="hint">Autosaved on this device. Preview and open a saved project, or import an exported .littlecad file.</p><div class="library-tools"><input id="projectsSearch" type="text" placeholder="Search projects" aria-label="Search projects"><select id="projectsSort" aria-label="Sort projects"><option value="recent">Recently edited</option><option value="name">Name</option></select><button id="trashToggle">Show Trash</button><button id="importProject">Import project file</button></div><p id="libraryStatus" class="hint" role="status" aria-live="polite"></p><section id="importPreview" hidden><img id="importImage" hidden src="./icons/favicon.svg" alt="Imported project preview"><div><h3 id="importName"></h3><p id="importInfo" class="hint"></p><button id="importOpen" class="primary">Open imported project</button></div></section><div id="projectsGrid"></div><details class="hint" style="margin-top:18px"><summary>How automatic names work</summary><p>New projects combine one of 25 theme words with one of 25 model words: 50 reviewed words, 625 two-word combinations. If a name already exists, First, Second, Third, Fourth and later prefixes keep both projects.</p></details></dialog><dialog id="generatorDialog"><h2 id="generatorTitle" style="color:#dbfa86">Parametric maker</h2><p id="generatorIntro" class="hint"></p><div id="generatorFields" class="generator-fields"></div><p id="generatorPatternHint" class="hint"></p><p id="generatorError" class="generator-error" role="status" aria-live="polite"></p><div class="switches"><button id="generatorCancel">Cancel</button><button id="generatorApply" class="primary">Add to workplane</button></div></dialog><dialog id="workspaceDialog"><h2 style="color:#dbfa86">Workplane settings</h2><p class="hint">Resize the workplane without resizing or moving your objects.</p><label class="hint" for="printerPreset">Printer build plate</label><select id="printerPreset"></select><p id="printerPresetInfo" class="hint"></p><div class="fields" style="grid-template-columns:1fr 1fr"><div class="field"><label for="planeWidth">Width · <span data-unit>mm</span></label><input type="number" id="planeWidth" min="0.01" step="0.1" value="256"></div><div class="field"><label for="planeDepth">Depth · <span data-unit>mm</span></label><input type="number" id="planeDepth" min="0.01" step="0.1" value="256"></div></div><h3>New curved shapes</h3><label class="hint" for="defaultSegments">Default curve segments · 8–512</label><input type="number" id="defaultSegments" min="8" max="512" step="1" value="128"><p class="hint">Existing shapes keep their resolution. Change a selected shape in the inspector. Workplane, units, snap and preview settings save with your project.</p><p id="workspaceError" style="color:#ffb59e" role="status"></p><div class="switches"><button id="workspaceCancel">Cancel</button><button id="workspaceDefault">256 mm preset</button><button id="workspaceApply" class="primary">Apply settings</button></div></dialog><dialog id="aboutPage" aria-labelledby="aboutHeading"><svg class="cad-mark" viewBox="0 0 49 61" aria-hidden="true"><use href="#littlecad-mark"/></svg><h2 id="aboutHeading">About littleCAD</h2><p>Aria created littleCAD at age 11 using AI prompts, with help from her dad.</p><p>Build 3D models from simple shapes, work offline, and export your designs for 3D printing.</p><button class="primary" id="aboutBack">Back to studio</button></dialog><dialog id="stlExportDialog" aria-labelledby="stlExportHeading">
 <div class="share-heading"><h2 id="stlExportHeading">Export STL</h2><form method="dialog"><button aria-label="Close STL export">×</button></form></div>
 <fieldset id="stlDetail"><legend>Detail</legend>
 <label><input type="radio" name="stlQuality" value="full" checked> Full <span class="hint">Current detail</span></label>

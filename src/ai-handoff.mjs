@@ -1,46 +1,55 @@
+import {randomAiExample} from './ai-examples.mjs';
 export function installAiHandoff($,template) {
-  const idea=$('aiIdea'), description=$('aiDescription'), image=$('aiUseImage');
-  const dialog=$('recipeDialog'), promptBox=$('recipePrompt');
+  const description=$('aiDescription'), image=$('aiUseImage'), text=$('aiUseText');
+  const dialog=$('recipeDialog'), promptBox=$('recipePrompt'), json=$('recipeInput');
+  const tabs=[1,2,3].map(n=>$('aiTab'+n)), panels=['aiFirst','aiSecond','aiThird'].map($);
+  let step=1, jsonBack=2, previousExample='';
+  function newExample(){previousExample=randomAiExample(previousExample);description.placeholder=previousExample}
   function update(){
     $('aiTextChoice').hidden=image.checked;
     $('aiPhotoHelp').hidden=!image.checked;
-    $('aiCustomObject').hidden=Boolean(idea.value);
     const subject=image.checked
       ? 'I will attach a reference image in this chat. Wait for the image before generating JSON, then model the object shown.'
-      : idea.value ? idea.value+' with '+idea.selectedOptions[0].dataset.description+'.' : description.value.trim();
-    $('aiNext').disabled=!subject;
+      : description.value.trim();
+    $('aiNext').disabled=!subject;tabs[1].disabled=!subject;
     const prompt=template.split('\nMy object:')[0]+'\nMy object: '+subject;
-    promptBox.value=prompt;
+    promptBox.value=subject?prompt:'';
     for(const link of $('aiProviders').querySelectorAll('a')){
       const url=new URL(link.dataset.chat);
-      url.searchParams.set('q',prompt);
+      if(subject)url.searchParams.set('q',prompt);
       link.href=url.href;
     }
     $('aiInstructions').textContent=image.checked
-      ? 'Open a chat, attach your photo there, then paste its JSON reply below.'
-      : 'Open a chat with your prompt, then paste its JSON reply below.';
+      ? 'Copy the prompt, open an AI bot, and attach your reference image in that chat. When it returns JSON, continue to step 3.'
+      : 'Open any AI bot with your prepared prompt. If the prompt is not filled automatically, copy it using the button below. When the bot returns JSON, continue to step 3.';
   }
-  function showStep(second,skip=false){
-    $('aiFirst').hidden=second;
-    $('aiSecond').hidden=!second;
-    $('aiChats').hidden=skip;
-    $('aiStepTitle').textContent=skip?'Paste your model JSON':'2. Build your model';
-    $('recipeStatus').textContent='';
-    $('aiStatus').textContent='';
-    $('aiPromptDetails').open=false;
-    const focus=second?(skip?$('recipeInput'):$('aiProviders').querySelector('a')):(image.checked?image:idea);
+  function showStep(next,{focus=true}={}){
+    if(next===2&&tabs[1].disabled)return;
+    step=next;
+    panels.forEach((panel,i)=>{panel.hidden=i!==step-1;tabs[i].setAttribute('aria-selected',String(i===step-1));tabs[i].tabIndex=i===step-1?0:-1});
     dialog.scrollTop=0;
-    focus.focus({preventScroll:true});
+    if(focus&&dialog.open)(step===1?(image.checked?image:description):step===2?$('aiProviders').querySelector('a'):json).focus({preventScroll:true});
   }
-  $('importRecipe').onclick=()=>{dialog.showModal();update();showStep(false);};
+  function reset(){
+    description.value='';json.value='';text.checked=true;image.checked=false;
+    $('recipeStatus').textContent='';$('aiStatus').textContent='';$('aiPromptDetails').open=false;
+    jsonBack=2;newExample();update();showStep(1,{focus:false});
+  }
+  $('importRecipe').onclick=()=>{if(!dialog.open){newExample();dialog.showModal();update();showStep(1);}};
   $('closeRecipe').onclick=()=>dialog.close();
-  $('aiNext').onclick=()=>showStep(true);
-  $('aiSkip').onclick=()=>showStep(true,true);
-  $('aiBack').onclick=()=>showStep(false);
-  image.onchange=idea.onchange=description.oninput=update;
+  $('aiNext').onclick=()=>showStep(2);
+  $('aiSkip').onclick=()=>{jsonBack=1;showStep(3)};
+  $('aiBack').onclick=()=>showStep(1);
+  $('aiToJson').onclick=()=>{jsonBack=2;showStep(3)};
+  $('aiJsonBack').onclick=()=>showStep(jsonBack===2&&!tabs[1].disabled?2:1);
+  tabs.forEach((tab,i)=>{tab.onclick=()=>{if(i===2)jsonBack=step===1?1:2;showStep(i+1)};tab.onkeydown=e=>{if(!['ArrowLeft','ArrowRight','Home','End'].includes(e.key))return;e.preventDefault();const enabled=tabs.filter(t=>!t.disabled),index=enabled.indexOf(tab),next=e.key==='Home'?enabled[0]:e.key==='End'?enabled.at(-1):enabled[(index+(e.key==='ArrowRight'?1:-1)+enabled.length)%enabled.length];next.click();next.focus()}});
+  image.onchange=text.onchange=description.oninput=update;
+  $('aiExample').onclick=()=>{newExample();description.focus()};
+  json.oninput=()=>{$('recipeStatus').textContent=''};
   $('copyRecipePrompt').onclick=async()=>{
     try{await navigator.clipboard.writeText(promptBox.value);$('aiStatus').textContent='Prompt copied.';}
-    catch{promptBox.focus();promptBox.select();$('aiStatus').textContent='Copy the selected prompt.';}
+    catch{$('aiPromptDetails').open=true;promptBox.focus();promptBox.select();$('aiStatus').textContent='Copy the selected prompt.';}
   };
-  update();
+  reset();
+  return {reset};
 }

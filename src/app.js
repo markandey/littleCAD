@@ -79,7 +79,7 @@ function primitive(type){return primitiveGeometry(type,settings.defaultSegments)
 function addShape(type){checkpoint();let o=new T.Mesh(primitive(type),new T.MeshStandardMaterial());o.userData={name:type,primitiveType:type,segments:settings.defaultSegments,hole:false,color:colors[objects.length%colors.length]};if(type==='Polygon')o.userData.sides=6;o.geometry.computeBoundingBox();o.position.set(0,0,-o.geometry.boundingBox.min.z);appearance(o);placeClear([o],objects,settings);objects.push(o);scene.add(o);select([o]);persist();toast(type+' added to workplane')}
 const icons={Box:'<use href="#lc-box"/>',Cylinder:'<ellipse cx="20" cy="10" rx="12" ry="5"/><path d="M8 10v22c0 7 24 7 24 0V10"/>',Sphere:'<circle cx="20" cy="20" r="15"/><ellipse cx="20" cy="20" rx="7" ry="15"/><path d="M5 20h30"/>',Polygon:'<path d="m20 3 14 8v16l-14 10-14-10V11Z M6 11l14 9 14-9 M20 20v17"/>',Cone:'<path d="m20 4-15 29q15 10 30 0Z"/>',Torus:'<use href="#lc-torus"/>',Pyramid:'<path d="m20 4-16 27 16 7 16-7Z M20 4v34"/>',Circle:'<ellipse cx="20" cy="22" rx="16" ry="9"/>',Rectangle:'<path d="m3 24 20-14 15 7-20 15Z"/>',Wedge:'<path d="m6 31 26-24 4 25Z M6 31l9 5 21-4"/>'};for(const [type,icon] of Object.entries(icons)){let b=document.createElement('button');b.className='shape';const libraryIcon=type==='Box'||type==='Torus';b.innerHTML=(libraryIcon?'<svg aria-hidden="true" class="library-icon" viewBox="0 0 24 24">':'<svg aria-hidden="true" viewBox="0 0 40 40">')+icon+'</svg>'+type;b.onclick=()=>addShape(type);$('shapes').append(b)}
 $('shapes').append(...document.querySelectorAll('#shapes [data-generator]'),$('importRecipe'),$('importSTL'));
-installAiHandoff($,chatPrompt);
+const aiHandoff=installAiHandoff($,chatPrompt);
 $('buildRecipe').onclick=async()=>{
   const button=$('buildRecipe'),project=projectLibrary?.active?.id;
   button.disabled=true;
@@ -91,7 +91,7 @@ $('buildRecipe').onclick=async()=>{
     const mesh=importRecipe($('recipeInput').value,engine);
     mesh.userData.color=colors[objects.length%colors.length];
     appearance(mesh);placeClear([mesh],objects,settings);checkpoint();objects.push(mesh);scene.add(mesh);select([mesh]);fit();persist();
-    $('recipeInput').value='';
+    aiHandoff.reset();
     $('recipeDialog').close();toast('JSON model added to the workplane.');
   } catch(error){$('recipeStatus').textContent=error.message;}
   finally{button.disabled=false;}
