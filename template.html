@@ -471,6 +471,41 @@ body:has(#rightPanel:focus-within) #unifiedHandles{display:none}
 @media(max-width:600px){.ai-steps{gap:3px;margin:12px 0}.ai-steps button{flex-direction:column;gap:4px;padding:6px 2px;font-size:12px!important}.ai-source-options{gap:6px}.ai-source-options label{padding:9px;align-items:start}.ai-source-options label:has(input:checked){padding:8px}.ai-source-options b{font-size:13px}.ai-example-row{align-items:start;flex-wrap:wrap}.ai-example-row button{min-height:44px}.ai-step-actions{margin-top:14px}}
 .ai-example-buttons{display:flex;gap:6px;flex-wrap:wrap;min-width:0}.ai-example-row{flex-wrap:wrap}.ai-example-row kbd{background:var(--raised);color:var(--text);border:1px solid var(--line);border-radius:4px;padding:1px 5px;font:inherit;font-weight:650}
 #sketchDialog button:has(>.ui-icon){display:inline-flex;align-items:center;justify-content:center;gap:6px}.sketch-options button>.ui-icon{margin:0}
+/* Crayon Box keeps the work area white and gives neighboring tools different colors. */
+:root[data-theme="crayon"]{
+ --crayon-red:#cf2c4f;--crayon-blue:#155bd1;--crayon-green:#178149;--crayon-orange:#bc4d0b;
+ --crayon-purple:#7738be;--crayon-teal:#007e82;--crayon-pink:#b62f8b;--crayon-yellow:#927000;
+}
+:root[data-theme="crayon"] :is(.shape,.sketch-toolbar button,.sketch-options button,.sketch-buttons button,.group-types button,.viewbar button,#selectionModes button,#phoneTabs button){--tool-color:var(--crayon-blue)}
+:root[data-theme="crayon"] :is(.shape,.sketch-toolbar button,.sketch-options button,.sketch-buttons button,.group-types button,.viewbar button,#selectionModes button,#phoneTabs button):nth-child(8n+1){--tool-color:var(--crayon-red)}
+:root[data-theme="crayon"] :is(.shape,.sketch-toolbar button,.sketch-options button,.sketch-buttons button,.group-types button,.viewbar button,#selectionModes button,#phoneTabs button):nth-child(8n+2){--tool-color:var(--crayon-blue)}
+:root[data-theme="crayon"] :is(.shape,.sketch-toolbar button,.sketch-options button,.sketch-buttons button,.group-types button,.viewbar button,#selectionModes button,#phoneTabs button):nth-child(8n+3){--tool-color:var(--crayon-green)}
+:root[data-theme="crayon"] :is(.shape,.sketch-toolbar button,.sketch-options button,.sketch-buttons button,.group-types button,.viewbar button,#selectionModes button,#phoneTabs button):nth-child(8n+4){--tool-color:var(--crayon-orange)}
+:root[data-theme="crayon"] :is(.shape,.sketch-toolbar button,.sketch-options button,.sketch-buttons button,.group-types button,.viewbar button,#selectionModes button,#phoneTabs button):nth-child(8n+5){--tool-color:var(--crayon-purple)}
+:root[data-theme="crayon"] :is(.shape,.sketch-toolbar button,.sketch-options button,.sketch-buttons button,.group-types button,.viewbar button,#selectionModes button,#phoneTabs button):nth-child(8n+6){--tool-color:var(--crayon-teal)}
+:root[data-theme="crayon"] :is(.shape,.sketch-toolbar button,.sketch-options button,.sketch-buttons button,.group-types button,.viewbar button,#selectionModes button,#phoneTabs button):nth-child(8n+7){--tool-color:var(--crayon-pink)}
+:root[data-theme="crayon"] :is(.shape,.sketch-toolbar button,.sketch-options button,.sketch-buttons button,.group-types button,.viewbar button,#selectionModes button,#phoneTabs button):nth-child(8n){--tool-color:var(--crayon-yellow)}
+:root[data-theme="crayon"] .shape{background:#fff;border-color:var(--line);border-radius:8px 11px 8px 10px}
+:root[data-theme="crayon"] .shape>svg{color:var(--tool-color);stroke:currentColor;fill:color-mix(in srgb,currentColor 22%,white);stroke-width:2}
+:root[data-theme="crayon"] .shape>svg.library-icon{fill:none}
+:root[data-theme="crayon"] .shape .utility-face{fill:var(--tool-color)}
+:root[data-theme="crayon"] .shape .gear-icon{color:var(--crayon-purple)}
+:root[data-theme="crayon"] .shape:nth-child(odd)>svg{transform:rotate(-4deg)}
+:root[data-theme="crayon"] .shape:nth-child(even)>svg{transform:rotate(4deg)}
+:root[data-theme="crayon"] :is(.workspace-bar,.viewbar,.footer,#phoneTabs,.badge){background:#fff}
+:root[data-theme="crayon"] button .ui-icon,
+:root[data-theme="crayon"] :is(.group-types,.pattern-modes) button>svg{color:var(--tool-color,var(--crayon-purple))}
+:root[data-theme="crayon"] :is(#openShare,#showall){--tool-color:var(--crayon-pink)}
+:root[data-theme="crayon"] :is(#undo,#projectToggle){--tool-color:var(--crayon-blue)}
+:root[data-theme="crayon"] :is(#redo,#duplicate,#skInsert){--tool-color:var(--crayon-green)}
+:root[data-theme="crayon"] #delete{--tool-color:var(--crayon-red)}
+:root[data-theme="crayon"] #measure{--tool-color:var(--crayon-orange)}
+:root[data-theme="crayon"] #export{--tool-color:var(--crayon-teal)}
+:root[data-theme="crayon"] :is(.viewbar button,#phoneTabs button):not(.active):not([aria-pressed="true"]){color:var(--tool-color)}
+:root[data-theme="crayon"] :is(.primary,.active,[aria-pressed="true"]) .ui-icon{color:inherit}
+:root[data-theme="crayon"] .sketch-toolbar [aria-pressed="true"]{background:#fff;border-color:var(--accent);color:var(--text);box-shadow:inset 0 -3px var(--accent)}
+:root[data-theme="crayon"] .sketch-toolbar [aria-pressed="true"] .ui-icon{color:var(--tool-color)}
+:root[data-theme="crayon"] .shape:not(:disabled):hover{border-color:var(--tool-color);background:#fff}
 </style></head><body>
 <svg aria-hidden="true" width="0" height="0" style="position:absolute;pointer-events:none"><defs>
 <symbol id="littlecad-mark" viewBox="0 0 49 61"><path d="M2 16.8 27.7 1.3q1.1-.7 2.3 0l17 10.4q1.3.9 0 1.8L20.7 29q-1 .6-2 0L2 18.7q-1.4-.9 0-1.9Z"/><path d="m1 20.3 17.7 10.6v26.4L2.5 47.5Q1 46.6 1 45Z"/><path d="m21 52.3 8.3-5v-9.2q0-1.1 1-1.7l15.5-9.3q2-1.2 2 1.1v15.5q0 1.5-1.3 2.4L23 59.5q-2 1-2-1Z"/></symbol>

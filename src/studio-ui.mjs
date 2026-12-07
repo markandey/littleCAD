@@ -12,7 +12,8 @@ export const themes={
  sky:{name:'Blueberry milk',bg:'#edf5ff',panel:'#f9fcff',raised:'#d7e6f8',input:'#ffffff',text:'#2d4263',muted:'#586e8d',line:'#91abce',accent:'#2e64ac',ink:'#ffffff',canvas:'#e0eaf4',floor:'#a6b8cd',danger:'#a51d36'},
  lemon:{name:'Lemon fizz',bg:'#fffbe8',panel:'#fffef6',raised:'#f0e8bf',input:'#ffffff',text:'#51451e',muted:'#7a6c3e',line:'#b9a968',accent:'#816400',ink:'#ffffff',canvas:'#f2efd9',floor:'#beb99b',danger:'#a51d36'},
  rose:{name:'Strawberry cream',bg:'#fff0ed',panel:'#fffaf8',raised:'#f7dcd6',input:'#ffffff',text:'#58342f',muted:'#865e56',line:'#c49b91',accent:'#b43d48',ink:'#ffffff',canvas:'#f5e4e0',floor:'#c8aaa4',danger:'#a51d36'},
- glass:{name:'Liquid Glass',bg:'#efefef',panel:'rgba(252,252,252,.82)',raised:'rgba(240,240,240,.82)',input:'rgba(255,255,255,.93)',text:'#262626',muted:'#555555',line:'#aaaaaa',accent:'#424242',ink:'#ffffff',canvas:'#e5e5e5',floor:'#c7c7c7',danger:'#a92745'}
+ glass:{name:'Liquid Glass',bg:'#efefef',panel:'rgba(252,252,252,.82)',raised:'rgba(240,240,240,.82)',input:'rgba(255,255,255,.93)',text:'#262626',muted:'#555555',line:'#aaaaaa',accent:'#424242',ink:'#ffffff',canvas:'#e5e5e5',floor:'#c7c7c7',danger:'#a92745'},
+ crayon:{name:'Crayon Box',bg:'#ffffff',panel:'#ffffff',raised:'#ffffff',input:'#ffffff',text:'#24232a',muted:'#57545e',line:'#cbc9d0',accent:'#5435b2',ink:'#ffffff',canvas:'#ffffff',floor:'#f2f2f2',danger:'#ae2547'}
 };
 export function setupStudioUI({onTheme,onAlign,onMode,onMobilePage=()=>{}}){
  const visualViewport=window.visualViewport;
