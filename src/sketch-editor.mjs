@@ -4,6 +4,40 @@ import {createGeneratorPreview} from './generator-preview.mjs';
 const NS='http://www.w3.org/2000/svg';
 const svgElement=(tag,attrs={})=>{const el=document.createElementNS(NS,tag);for(const [k,v] of Object.entries(attrs))el.setAttribute(k,v);return el};
 const clone=cloneSketch;
+const drawingIcons={
+ select:'<path d="m5 3 14 9-7 1-3 7Z"/>',
+ nodes:'<path d="m6 17 6-10 6 10"/><circle cx="6" cy="17" r="2"/><circle cx="12" cy="7" r="2"/><circle cx="18" cy="17" r="2"/>',
+ rectangle:'<rect x="4" y="6" width="16" height="12" rx="1"/>',
+ circle:'<ellipse cx="12" cy="12" rx="8" ry="6"/>',
+ triangle:'<path d="m12 4 9 15H3Z"/>',
+ line:'<path d="m5 17 6-9 8 4"/><circle cx="5" cy="17" r="1.5"/><circle cx="19" cy="12" r="1.5"/>',
+ curve:'<path d="M4 17c5 0 4-10 10-10 3 0 4 2 6 2"/><circle cx="4" cy="17" r="1.5"/><circle cx="20" cy="9" r="1.5"/>',
+ pan:'<path d="M8 13V5a1.5 1.5 0 0 1 3 0v6-7a1.5 1.5 0 0 1 3 0v7-5a1.5 1.5 0 0 1 3 0v5-2a1.5 1.5 0 0 1 3 0v6a6 6 0 0 1-6 6h-2c-2 0-3-1-4-2l-4-5a1.6 1.6 0 0 1 2-2Z"/>'
+};
+const controlIcons={
+ skFit:'<path d="M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5"/><rect x="9" y="9" width="6" height="6" rx="1"/>',
+ skZoomIn:'<use href="#lc-zoomIn"/>',
+ skZoomOut:'<use href="#lc-zoomOut"/>',
+ skUndo:'<use href="#lc-undo"/>',
+ skRedo:'<use href="#lc-redo"/>',
+ skFinish:'<path d="m5 12 4 4L19 6"/>',
+ skClosePath:'<path d="m5 17 7-11 7 11Z"/><circle cx="5" cy="17" r="1.5"/>',
+ skCancelPath:'<path d="m6 6 12 12M18 6 6 18"/>',
+ skAll:'<rect x="5" y="5" width="14" height="14" rx="2" stroke-dasharray="2 3"/><path d="m9 12 2 2 4-4"/>',
+ skDuplicate:'<use href="#lc-duplicate"/>',
+ skDelete:'<use href="#lc-delete"/>',
+ skSeparate:'<rect x="3" y="5" width="7" height="14" rx="1"/><rect x="14" y="5" width="7" height="14" rx="1"/>',
+ skSmooth:'<path d="M4 17c8 0 3-10 16-10"/>',
+ skCorner:'<path d="M5 18V6h14"/><circle cx="5" cy="6" r="1.5"/>',
+ skSplit:'<path d="M4 12h5m6 0h5"/><circle cx="12" cy="12" r="3"/>',
+ skRemovePoint:'<circle cx="12" cy="12" r="7"/><path d="M9 12h6"/>',
+ skInsert:'<use href="#lc-box"/>'
+};
+const operationIcons={
+ union:'<path d="M4 4h10v6h6v10H10v-6H4Z"/>',
+ subtract:'<path d="M4 4h10v6h-4v4H4Z"/><path d="M15 16h5"/>',
+ intersect:'<path d="M4 14V4h10m6 6v10H10"/><rect x="10" y="10" width="4" height="4" rx=".5" fill="currentColor" stroke="none"/>'
+};
 export function setupSketchEditor({ensureKernel,onCommit}){
  const tile=document.createElement('button');tile.className='shape maker-tile';tile.id='openSketch';tile.title='Sketch · draw and extrude';tile.innerHTML='<svg aria-hidden="true" viewBox="0 0 40 40"><path d="M6 29V10h20v19Z M13 25l4-9L30 3l7 7-13 13-11 2Z" fill="none"/></svg><span>Sketch</span><span class="maker-gear" aria-hidden="true"><svg class="gear-icon" viewBox="0 0 24 24"><use href="#lc-gear"/></svg></span>';document.getElementById('shapes').insertBefore(tile,document.getElementById('importRecipe'));
  const dialog=document.createElement('dialog');dialog.id='sketchDialog';dialog.setAttribute('aria-labelledby','sketchTitle');
@@ -17,6 +51,15 @@ export function setupSketchEditor({ensureKernel,onCommit}){
  <section><h3>Extrusion preview</h3><div id="skPreview"></div><div class="sketch-fields"><label>Depth · mm<input id="skDepth" type="number" min=".2" max="500" step=".1" value="10"></label><label>Curve detail<select id="skDetail"><option value="32">32 · Draft</option><option value="64" selected>64 · Standard</option><option value="128">128 · Fine</option></select></label></div><p class="sketch-hint">Drag the 3D preview to orbit. Open lines become solid strokes; closed paths become filled shapes.</p></section></aside></div>
  <footer class="sketch-footer"><p id="skStatus" role="status">Choose a tool to begin.</p><button id="skInsert" class="primary">Extrude to workplane</button></footer>`;
  const properties=dialog.querySelector('.sketch-properties');properties.prepend(properties.lastElementChild);document.body.append(dialog);const $=id=>dialog.querySelector('#'+id),canvas=$('skCanvas');
+ const insertLabel=document.createElement('span');
+ insertLabel.textContent=$('skInsert').textContent;
+ $('skInsert').replaceChildren(insertLabel);
+ for(const button of dialog.querySelectorAll('button')){
+  const glyph=drawingIcons[button.dataset.tool]||operationIcons[button.dataset.op]||controlIcons[button.id];
+  if(!glyph)continue;
+  if(button.id==='skZoomIn'||button.id==='skZoomOut')button.textContent='';
+  button.insertAdjacentHTML('afterbegin',`<svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">${glyph}</svg>`);
+ }
  let doc=[],selected=[],nodeIndex=-1,tool='select',drawing=null,drag=null,undo=[],redo=[],target=null,preview=null,kernel=null,timer,revision=0,busy=false,view={x:-80,y:-60,w:160,h:120},space=false,newDraft=null;
  const getSelected=()=>selected.map(id=>doc.find(s=>s.id===id)).filter(Boolean),current=()=>getSelected().length===1?getSelected()[0]:null;
  const state=()=>({doc:clone(doc),depth:$('skDepth').value,detail:$('skDetail').value});
@@ -84,6 +127,6 @@ export function setupSketchEditor({ensureKernel,onCommit}){
  dialog.addEventListener('keydown',e=>{e.stopPropagation();if(e.target.matches('input,select,textarea'))return;if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'){e.preventDefault();history(!e.shiftKey)}else if(e.key===' '){e.preventDefault();space=true}else if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key)){e.preventDefault();const step=Number($('skGrid').value)*(e.shiftKey?10:1),dx=e.key==='ArrowRight'?step:e.key==='ArrowLeft'?-step:0,dy=e.key==='ArrowDown'?step:e.key==='ArrowUp'?-step:0;const s=current();if(tool==='nodes'&&s?.nodes?.[nodeIndex])editNode((shape,i)=>{const n=shape.nodes[i];n.x+=dx;n.y+=dy;for(const h of ['in','out'])if(n[h]){n[h][0]+=dx;n[h][1]+=dy}});else if(selected.length)mutate(()=>getSelected().forEach(shape=>transformSketch(shape,(x,y)=>[x+dx,y+dy])))}else if(e.key==='Delete'||e.key==='Backspace'){e.preventDefault();if(tool==='nodes'&&nodeIndex>=0)$('skRemovePoint').click();else $('skDelete').click()}else if(e.key==='Escape'&&drawing){e.preventDefault();drawing=null;changed()}else if(e.key==='Enter'&&drawing){e.preventDefault();finish(false)}});dialog.addEventListener('keyup',e=>{if(e.key===' ')space=false});
  $('skClose').onclick=()=>{if(!busy)dialog.close()};dialog.addEventListener('cancel',e=>{if(busy)e.preventDefault()});dialog.addEventListener('close',()=>{if(!target)newDraft=state();clearTimeout(timer);revision++;preview?.dispose();preview=null;space=false;drag=null;drawing=null});
  $('skInsert').onclick=async()=>{if(busy||drawing)return;busy=true;$('skInsert').disabled=true;$('skClose').disabled=true;try{await ensureKernel();const p={document:clone(doc),depth:Number($('skDepth').value),segments:Number($('skDetail').value)},r=buildParametricGeometry('sketch',p);await onCommit(r,target);doc=[];selected=[];dialog.close()}catch(e){status(e.message)}finally{busy=false;$('skClose').disabled=false;$('skInsert').disabled=false}};
- async function open(object=null){target=object;if(object){doc=clone(object.userData.parametric.params.document);$('skDepth').value=object.userData.parametric.params.depth;const segments=object.userData.parametric.params.segments;if(![...$('skDetail').options].some(o=>Number(o.value)===segments))$('skDetail').add(new Option(segments+' · Custom',segments));$('skDetail').value=segments}else{doc=clone(newDraft?.doc||[]);$('skDepth').value=newDraft?.depth||10;$('skDetail').value=newDraft?.detail||64}selected=[];nodeIndex=-1;tool='select';undo=[];redo=[];drawing=null;$('skInsert').textContent=object?'Update extruded sketch':'Extrude to workplane';dialog.showModal();preview=createGeneratorPreview($('skPreview'));sync();fit();schedulePreview();try{kernel=await ensureKernel();render()}catch(e){status(e.message)}}
+ async function open(object=null){target=object;if(object){doc=clone(object.userData.parametric.params.document);$('skDepth').value=object.userData.parametric.params.depth;const segments=object.userData.parametric.params.segments;if(![...$('skDetail').options].some(o=>Number(o.value)===segments))$('skDetail').add(new Option(segments+' · Custom',segments));$('skDetail').value=segments}else{doc=clone(newDraft?.doc||[]);$('skDepth').value=newDraft?.depth||10;$('skDetail').value=newDraft?.detail||64}selected=[];nodeIndex=-1;tool='select';undo=[];redo=[];drawing=null;insertLabel.textContent=object?'Update extruded sketch':'Extrude to workplane';dialog.showModal();preview=createGeneratorPreview($('skPreview'));sync();fit();schedulePreview();try{kernel=await ensureKernel();render()}catch(e){status(e.message)}}
  tile.onclick=()=>open();return {open};
 }
