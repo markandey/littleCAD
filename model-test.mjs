@@ -20,3 +20,14 @@ const converted=buildGroup(groupSources(mixed),'union');approx(meshVolume(conver
 for(const primitive of [new T.BoxGeometry(),new T.SphereGeometry(),new T.CylinderGeometry()]){const old={geometry:primitive.toJSON(),matrix:new T.Matrix4().toArray(),data:{}};assert.equal(deserializeObject(old).geometry.attributes.position.count,primitive.attributes.position.count)}checks++;
 const stlGroup=new T.Group();exportableSolids([nested]).forEach(o=>stlGroup.add(deserializeObject(serializeObject(o))));stlGroup.updateMatrixWorld(true);const stl=new STLExporter().parse(stlGroup,{binary:true});assert.equal(stl.byteLength,84+50*stl.getUint32(80,true));assert.equal(stl.getUint32(80,true),36);checks++;
 console.log(`${checks} modeling scenarios passed: union, intersection, identical/touching/disjoint parts, holes, nested bundles, transforms, source restoration, legacy/current projects, and STL.`);
+
+plate.userData.name='Toolbox body';cutter.userData.name='Toolbox hole';
+const named=buildGroup([plate,cutter],'union');
+assert.equal(named.userData.name,'Toolbox body with cutouts');
+const legacyGroup=serializeObject(named);
+legacyGroup.data.name='Union group';delete legacyGroup.data.autoGroupName;
+const migrated=deserializeObject(legacyGroup);
+assert.equal(migrated.userData.name,'Toolbox body with cutouts');assert.equal(migrated.userData.autoGroupName,true);
+legacyGroup.data.name='Toolbox lid';assert.equal(deserializeObject(legacyGroup).userData.name,'Toolbox lid');
+disposeModel(named);disposeModel(migrated);
+console.log('Source-based group naming, legacy conversion, and custom names passed.');

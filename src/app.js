@@ -37,20 +37,21 @@ import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import {TransformControls} from 'three/addons/controls/TransformControls.js';
 import {SVGRenderer} from 'three/addons/renderers/SVGRenderer.js';
 import {STLExporter} from 'three/addons/exporters/STLExporter.js';
+import {dimensionScale,minDimensionMm,maxDimensionMm} from './inspector-dimensions.mjs';
 import {groupLabels,leafMeshes,refreshMaterial,disposeModel,serializeObject,deserializeObject,booleanGeometry,groupSources,buildGroup,exportableSolids,curveSegments,retessellate,setMeshPreview} from './model.mjs';
 const $=s=>document.getElementById(s), axes=['x','y','z'], deg=180/Math.PI;
 let settings=defaults(),projectLibrary,studioUI,smartSnapping,splitUI,imageUI;
 const display=value=>toDisplay(value,settings.units),millimeters=value=>toMillimeters(value,settings.units);
 const formatted=value=>Number(display(value).toFixed(settings.units==='in'?5:3)).toString();
 const scene=new T.Scene(); scene.background=new T.Color('#dce3e4');
-const viewport=$('viewport');let renderer,compatibility=false;try{renderer=new T.WebGLRenderer({antialias:true,preserveDrawingBuffer:true})}catch(e){compatibility=true;renderer=new SVGRenderer();renderer.setPixelRatio=()=>{};renderer.shadowMap={};renderer.setQuality('high');$('modeHint').textContent='Compatibility rendering · WebGL is unavailable on this device.'}renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;viewport.prepend(renderer.domElement);
+const viewport=$('viewport');let renderer,compatibility=false;try{renderer=new T.WebGLRenderer({antialias:true,preserveDrawingBuffer:true})}catch(e){compatibility=true;renderer=new SVGRenderer();renderer.setPixelRatio=()=>{};renderer.shadowMap={};renderer.setQuality('high');$('compatibilityHelp').hidden=false}renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;viewport.prepend(renderer.domElement);
 const perspective=new T.PerspectiveCamera(40,1,.1,10000),ortho=new T.OrthographicCamera(-100,100,100,-100,.1,10000);let camera=perspective;camera.up.set(0,0,1);ortho.up.copy(camera.up);camera.position.set(220,-270,230);
 let orbit=new OrbitControls(camera,renderer.domElement);orbit.target.set(0,0,12);orbit.enableDamping=true;orbit.screenSpacePanning=true;orbit.mouseButtons={LEFT:null,MIDDLE:T.MOUSE.PAN,RIGHT:T.MOUSE.ROTATE};
 scene.add(new T.HemisphereLight(0xffffff,0x6b7560,2.8));const light=new T.DirectionalLight(0xfff7df,3);light.position.set(-80,-120,240);light.castShadow=true;light.shadow.mapSize.set(2048,2048);light.shadow.camera.left=-160;light.shadow.camera.right=160;light.shadow.camera.top=160;light.shadow.camera.bottom=-160;light.shadow.normalBias=.05;scene.add(light);if(compatibility){scene.add(new T.AmbientLight(0xffffff,1.2));light.intensity=.8}
 const floor=new T.Mesh(new T.PlaneGeometry(256,256),new T.MeshStandardMaterial({color:0xa6b2b7,roughness:1,side:T.DoubleSide}));floor.position.z=-.04;floor.renderOrder=-3;floor.receiveShadow=true;scene.add(floor);
 const workplaneGrid=new AdaptiveWorkplaneGrid(floor,scene,compatibility);
 const border=new T.LineSegments(new T.EdgesGeometry(new T.PlaneGeometry(256,256)),new T.LineBasicMaterial({color:0x748b92}));scene.add(border);
-const pivot=new T.Group();scene.add(pivot);let objects=[],selected=[],primary=null,boxes=[],history=[],future=[],measuring=false,tapeAnchor=null,tapeHover=null,dragStart=null;
+const pivot=new T.Group();scene.add(pivot);let objects=[],selected=[],selectionRevision=0,primary=null,boxes=[],history=[],future=[],measuring=false,tapeAnchor=null,tapeHover=null,dragStart=null;
 let transform=new TransformControls(camera,renderer.domElement);scene.add(transform.getHelper());transform.setSize(.8);transform.setTranslationSnap(1);transform.setRotationSnap(null);transform.addEventListener('dragging-changed',e=>{orbit.enabled=!e.value;if(e.value){closePattern();checkpoint();smartSnapping?.begin()}else{smartSnapping?.end();if(transform.getMode()==='scale'){refreshRoundedSize();updateBoxes()}updateInspector();persist();}});transform.addEventListener('objectChange',()=>{smartSnapping?.update();updateBoxes();updateInspector();});
 const handleValues=createHandleValues(viewport,transform);
 // Capture before OrbitControls and TransformControls receive a pointer event.
@@ -122,7 +123,18 @@ $('stlFile').onchange=async event=>{
   finally{$('importSTL').disabled=false}
 };
 function release(){transform.detach();for(const o of selected)scene.attach(o);pivot.position.set(0,0,0);pivot.rotation.set(0,0,0);pivot.scale.set(1,1,1);pivot.updateMatrixWorld(true)}
-function select(list){resetGap();pickingEdges=false;$('roundCard').open=false;closeChamfer();closePattern();patternDirection=0;release();selected=list.filter(o=>objects.includes(o)&&o.visible);if(selected.length<2 || !selected.includes(primary))primary=null;updatePrimaryPicker();if(selected.length){if(selected.length===1){scene.updateMatrixWorld(true);pivot.position.copy(selected[0].position);pivot.quaternion.copy(selected[0].quaternion)}else{const b=new T.Box3();selected.forEach(o=>b.union(new T.Box3().setFromObject(o)));b.getCenter(pivot.position)}pivot.updateMatrixWorld(true);selected.forEach(o=>pivot.attach(o));if(selected.length===1)transform.attach(pivot)}if(selected.length===1&&selected[0].userData.sources)preferredGroup=selected[0].userData.groupType||'union';updateBoxes();updateInspector();renderList();if(studioUI)positionSelectionTool();}
+function select(list){
+ const next=list.filter(o=>objects.includes(o)&&o.visible);
+ const changed=next.length!==selected.length||next.some((o,i)=>o!==selected[i]);
+ if(changed){
+  selectionRevision++;
+  $('curvePanel').open=false;
+  $('arrangePanel').open=false;
+  $('curveFeedback').textContent='';
+  $('curveResolution').value='';
+  clearDimensionFeedback();
+ }
+ resetGap();pickingEdges=false;$('roundCard').open=false;closeChamfer();closePattern();patternDirection=0;release();selected=next;if(selected.length<2 || !selected.includes(primary))primary=null;updatePrimaryPicker();if(selected.length){if(selected.length===1){scene.updateMatrixWorld(true);pivot.position.copy(selected[0].position);pivot.quaternion.copy(selected[0].quaternion)}else{const b=new T.Box3();selected.forEach(o=>b.union(new T.Box3().setFromObject(o)));b.getCenter(pivot.position)}pivot.updateMatrixWorld(true);selected.forEach(o=>pivot.attach(o));if(selected.length===1)transform.attach(pivot)}if(selected.length===1&&selected[0].userData.sources)preferredGroup=selected[0].userData.groupType||'union';updateBoxes();updateInspector();if(changed)updateCurveUI(true);renderList();if(studioUI)positionSelectionTool();}
 function updatePrimaryPicker(){
   const picker=$('primaryObject');
   $('alignSection').hidden=selected.length<2;
@@ -144,8 +156,50 @@ function pickObject(o,extend){
   select(extend?(selected.includes(o)?selected.filter(x=>x!==o):[...selected,o]):[o]);
 }
 function updateBoxes(){boxes.forEach(b=>{scene.remove(b);b.geometry.dispose();b.material.dispose()});boxes=selected.map(o=>{let b=createSelectionOutline(o,compatibility,selected.length===1?transform.getMode():undefined);if(o===primary)b.material.color.setHex(0xe28717);scene.add(b);return b})}
-function renderList(){$('count').textContent='('+objects.length+')';$('objects').innerHTML='';objects.forEach(o=>{const row=document.createElement('div');row.className='item'+(selected.includes(o)?' selected':'')+(!o.visible?' hidden':'');const dot=document.createElement('span');dot.className='dot';dot.style.background=o.userData.hole?'#88959a':o.userData.color;const name=document.createElement('span');name.className='name';name.textContent=o.userData.name+(o.userData.hole?' ◌':'');name.title=o.userData.name;name.onclick=e=>{if(!o.visible){checkpoint();o.visible=true}pickObject(o,e.shiftKey)};const eye=document.createElement('button');eye.textContent=o.visible?'◉':'○';eye.title=o.visible?'Hide object':'Show object';eye.onclick=()=>{checkpoint();o.visible=!o.visible;select(selected.filter(x=>x.visible));persist()};const check=document.createElement('input');check.type='checkbox';check.checked=selected.includes(o);check.setAttribute('aria-label','Select '+o.userData.name);check.onchange=()=>{if(!o.visible){checkpoint();o.visible=true}select(check.checked?[...selected.filter(x=>x!==o),o]:selected.filter(x=>x!==o))};row.append(check,dot,name,eye);$('objects').append(row)})}
-for(const [id,labels] of [['dims',['Width X','Depth Y','Height Z']],['pos',['X','Y','Z']],['rot',['X','Y','Z']]]) axes.forEach((axis,i)=>{let d=document.createElement('div');d.className='field';d.innerHTML='<label for="'+id+axis+'">'+labels[i]+'</label><input id="'+id+axis+'" type="number" step="'+(id==='rot'?'1':'.1')+'">';$(id).append(d);let edited=false;const input=$(id+axis);const commit=e=>{if(e.target.value.trim()==='')return;const value=Number(e.target.value);if(!Number.isFinite(value)||(id==='dims'&&value<=0))return;if(editNumeric(id,axis,id==='rot'?value:millimeters(value),!edited))edited=true};input.oninput=commit;input.onchange=commit;input.onfocus=()=>edited=false;input.onblur=()=>{edited=false;updateInspector()}});
+function renderList(){
+ $('sceneActions').hidden=!objects.length;
+ $('noObjects').hidden=!!objects.length;
+ $('showall').disabled=objects.every(o=>o.visible);
+ $('selectall').disabled=objects.every(o=>!o.visible);
+ updateViewportHint();
+ $('count').textContent='('+objects.length+')';$('objects').innerHTML='';objects.forEach(o=>{const row=document.createElement('div');row.className='item'+(selected.includes(o)?' selected':'')+(!o.visible?' hidden':'');const dot=document.createElement('span');dot.className='dot';dot.style.background=o.userData.hole?'#88959a':o.userData.color;const name=document.createElement('span');name.className='name';name.textContent=o.userData.name+(o.userData.hole?' ◌':'');name.title=o.userData.name;name.onclick=e=>{if(!o.visible){checkpoint();o.visible=true}pickObject(o,e.shiftKey)};const eye=document.createElement('button');eye.type='button';eye.className='visibility-toggle';eye.title=(o.visible?'Hide ':'Show ')+o.userData.name;eye.setAttribute('aria-label',eye.title);eye.innerHTML='<svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#'+(o.visible?'lc-eye':'lc-eye-off')+'"/></svg>';eye.onclick=()=>{checkpoint();o.visible=!o.visible;select(selected.filter(x=>x.visible));persist()};const check=document.createElement('input');check.type='checkbox';check.checked=selected.includes(o);check.setAttribute('aria-label','Select '+o.userData.name);check.onchange=()=>{if(!o.visible){checkpoint();o.visible=true}select(check.checked?[...selected.filter(x=>x!==o),o]:selected.filter(x=>x!==o))};row.append(check,dot,name,eye);$('objects').append(row)})}
+function clearDimensionFeedback(){
+ const feedback=$('dimensionFeedback');
+ feedback.hidden=true;
+ feedback.textContent='';
+ document.querySelectorAll('#dims [aria-invalid]').forEach(input=>input.removeAttribute('aria-invalid'));
+}
+for(const [id,labels] of [['dims',['Width X','Depth Y','Height Z']],['pos',['X','Y','Z']],['rot',['X','Y','Z']]]) axes.forEach((axis,i)=>{
+ const field=document.createElement('div');field.className='field';
+ field.innerHTML='<label for="'+id+axis+'">'+labels[i]+'</label><input id="'+id+axis+'" type="number" step="'+(id==='dims'?'any':id==='rot'?'1':'.1')+'">';
+ $(id).append(field);
+ const input=$(id+axis);
+ let edited=false,revision;
+ if(id==='dims'){
+  input.setAttribute('aria-describedby','dimensionFeedback');
+  input.onfocus=()=>{edited=false;revision=selectionRevision};
+  input.oninput=()=>{edited=true;clearDimensionFeedback()};
+  const commit=()=>{
+   if(!edited||revision!==selectionRevision||selected.length!==1)return;
+   edited=false;
+   const size=selectionSize(),entry=input.value.trim();
+   const target=entry===formatted(maxDimensionMm)?maxDimensionMm:entry===''?NaN:millimeters(entry);
+   const ratio=dimensionScale(size,axis,target,$('lockRatio').checked);
+   if(ratio===null){
+    const feedback=$('dimensionFeedback');
+    feedback.textContent='Enter a dimension from '+formatted(minDimensionMm)+' to '+formatted(maxDimensionMm)+' '+settings.units+'.'+($('lockRatio').checked?' All dimensions must fit that range when proportions are locked.':'');
+    feedback.hidden=false;
+    input.setAttribute('aria-invalid','true');
+   }else if(input.value!==formatted(size[axis]))editNumeric(id,axis,target,true,ratio);
+   input.value=formatted(selectionSize()[axis]);
+  };
+  input.onblur=commit;
+  input.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();commit()}};
+  return;
+ }
+ const commit=()=>{if(input.value.trim()==='')return;const value=Number(input.value);if(!Number.isFinite(value))return;if(editNumeric(id,axis,id==='rot'?value:millimeters(value),!edited))edited=true};
+ input.oninput=commit;input.onchange=commit;input.onfocus=()=>edited=false;input.onblur=()=>{edited=false;updateInspector()};
+});
 
 function selectionSize(){scene.updateMatrixWorld(true);const b=new T.Box3(),inverse=pivot.matrixWorld.clone().invert();leafMeshes(selected).forEach(o=>{o.geometry.computeBoundingBox();b.union(o.geometry.boundingBox.clone().applyMatrix4(inverse.clone().multiply(o.matrixWorld)))});return b.getSize(new T.Vector3()).multiply(pivot.scale)}
 let bevelPreview=null,bevelSource=null;
@@ -329,10 +383,20 @@ function refreshRoundedSize(){
   if(r)roundBox(mesh,r.mode,r.radius,r.corner);
   const c=mesh?.userData.chamfer;if(c)setChamfer(mesh,c.edges,c.distance);
 }
-function updateInspector(){imageUI?.update();splitUI?.update();updatePolygonUI();updateArrangeUI();if($("patternPanel").open)refreshPattern();$("patternPanel").hidden=selected.length!==1;updateRoundUI();if($('chamferCard').open)previewChamfer();studioUI?.selection(selected.length,primary);$('singleTransforms').hidden=selected.length!==1;$('empty').hidden=!!selected.length;$('inspector').hidden=!selected.length;$('status').textContent=selected.length?selected.length+' selected · '+objects.length+' objects':objects.length+' objects · All changes local';updateGroupUI();updateCurveUI();updateParametricUI();['duplicate','delete'].forEach(id=>$(id).disabled=!selected.length);if(!selected.length)return;scene.updateMatrixWorld(true);const size=selectionSize();handleValues.setValues(size,pivot.position,pivot.rotation,formatted,settings.units);const name=selected.length===1?selected[0].userData.name:selected.length+' shapes';if(document.activeElement!==$('objectName'))$('objectName').value=name;$('objectName').disabled=selected.length!==1;for(const a of axes){for(const [id,v] of [['dims',size[a]],['pos',pivot.position[a]],['rot',pivot.rotation[a]*deg]])if(document.activeElement!==$(id+a))$(id+a).value=+(id==='rot'?v.toFixed(3):display(v).toFixed(settings.units==='in'?5:3))}$('solid').classList.toggle('active',selected.every(o=>!o.userData.hole));$('hole').classList.toggle('active',selected.every(o=>o.userData.hole));$('color').value=selected[0].userData.color;$('stats').textContent=leafMeshes(selected).reduce((n,o)=>n+(o.geometry.index?o.geometry.index.count:o.geometry.attributes.position.count)/3,0).toLocaleString()+' triangles';}
-function editNumeric(id,a,v,record=true){if(!selected.length||!Number.isFinite(v))return;if(id==='dims'&&v<=0){updateInspector();return}const current=id==='dims'?selectionSize()[a]:id==='pos'?pivot.position[a]:pivot.rotation[a]*deg;if(Math.abs(current-v)<1e-9)return false;if(record)checkpoint();if(id==='dims'){const s=selectionSize()[a],ratio=v/s;if($('lockRatio').checked)pivot.scale.multiplyScalar(ratio);else pivot.scale[a]*=ratio;refreshRoundedSize()}else if(id==='pos')pivot.position[a]=v;else pivot.rotation[a]=v/deg;scene.updateMatrixWorld(true);updateBoxes();updateInspector();persist();return true}
+function updateInspector(){imageUI?.update();splitUI?.update();updatePolygonUI();updateArrangeUI();if($("patternPanel").open)refreshPattern();$("patternPanel").hidden=selected.length!==1;updateRoundUI();if($('chamferCard').open)previewChamfer();studioUI?.selection(selected.length,primary);$('singleTransforms').hidden=selected.length!==1;$('empty').hidden=!!selected.length;$('inspector').hidden=!selected.length;$('status').textContent=(selected.length?(selected.length+' selected · '):'')+objects.length+(objects.length===1?' object':' objects');updateGroupUI();updateCurveUI();updateParametricUI();['duplicate','delete'].forEach(id=>$(id).disabled=!selected.length);if(!selected.length)return;scene.updateMatrixWorld(true);const size=selectionSize();handleValues.setValues(size,pivot.position,pivot.rotation,formatted,settings.units);const name=selected.length===1?selected[0].userData.name:selected.length+' shapes';if(document.activeElement!==$('objectName'))$('objectName').value=name;$('objectName').disabled=selected.length!==1;for(const a of axes){for(const [id,v] of [['dims',size[a]],['pos',pivot.position[a]],['rot',pivot.rotation[a]*deg]])if(document.activeElement!==$(id+a))$(id+a).value=id==='rot'?Number(v.toFixed(3)):formatted(v)}for(const [id,active] of [['solid',selected.every(o=>!o.userData.hole)],['hole',selected.every(o=>o.userData.hole)]]){$(id).classList.toggle('active',active);$(id).setAttribute('aria-pressed',String(active));}$('color').value=selected[0].userData.color;$('stats').textContent=leafMeshes(selected).reduce((n,o)=>n+(o.geometry.index?o.geometry.index.count:o.geometry.attributes.position.count)/3,0).toLocaleString()+' triangles';}
+function editNumeric(id,a,v,record=true,ratio=null){if(!selected.length||!Number.isFinite(v)||(id==='dims'&&ratio===null))return;const current=id==='dims'?selectionSize()[a]:id==='pos'?pivot.position[a]:pivot.rotation[a]*deg;if(Math.abs(current-v)<1e-9)return false;if(record)checkpoint();if(id==='dims'){if($('lockRatio').checked)pivot.scale.multiplyScalar(ratio);else pivot.scale[a]*=ratio;refreshRoundedSize()}else if(id==='pos')pivot.position[a]=v;else pivot.rotation[a]=v/deg;scene.updateMatrixWorld(true);updateBoxes();updateInspector();persist();return true}
 function snapshot(){return {version:1,title:$('title').value,settings:{...settings},objects:objects.map(serializeObject)}}
-function load(data,{save=true}={}){clearTape();if(data.version!==1||!Array.isArray(data.objects)||data.objects.length>1000)throw Error('Invalid littleCAD project');const nextSettings=normalizeSettings(data.settings);setMeshPreview([],nextSettings.meshView);const loaded=data.objects.map(deserializeObject);select([]);settings=nextSettings;rebuildWorkplane();syncWorkspaceUI();objects.forEach(o=>{scene.remove(o);disposeModel(o)});objects=loaded;objects.forEach(o=>scene.add(o));setProjectTitle(data.title||'Untitled design');renderList();updateInspector();if(save)persist()}
+function load(data,{save=true}={}){clearTape();if(data.version!==1||!Array.isArray(data.objects)||data.objects.length>1000)throw Error('Invalid littleCAD project');const nextSettings=normalizeSettings(data.settings);setMeshPreview([],nextSettings.meshView);const loaded=data.objects.map(deserializeObject);select([]);settings=nextSettings;rebuildWorkplane();syncWorkspaceUI();objects.forEach(o=>{scene.remove(o);disposeModel(o)});objects=loaded;uniqueLoadedGroupNames();objects.forEach(o=>scene.add(o));setProjectTitle(data.title||'Untitled design');renderList();updateInspector();if(save)persist()}
+function uniqueGroupName(base,used){
+ let name=base;
+ for(let suffix=2;used.has(name);suffix++)name=base+' ('+suffix+')';
+ used.add(name);
+ return name;
+}
+function uniqueLoadedGroupNames(){
+ const used=new Set(objects.filter(o=>!o.userData.autoGroupName).map(o=>o.userData.name));
+ for(const o of objects)if(o.userData.autoGroupName)o.userData.name=uniqueGroupName(o.userData.name,used);
+}
 function checkpoint(){history.push(JSON.stringify(snapshot()));if(history.length>40)history.shift();future=[];updateHistory()}
 function updateHistory(){$('undo').disabled=!history.length;$('redo').disabled=!future.length}
 function undo(){if(!history.length)return;future.push(JSON.stringify(snapshot()));load(JSON.parse(history.pop()));updateHistory()}
@@ -397,9 +461,10 @@ async function combine(kind=preferredGroup){
  combining=true;updateGroupUI();groupMessage('Creating '+groupLabels[kind]+'…');await new Promise(r=>setTimeout(r,30));
  try{
   if(leafMeshes(inputs).some(o=>o.userData.parametric || o.userData.recipePart))await ensureGenerators();
-  if(list.some(o=>!objects.includes(o)))throw Error('Selection changed. Select the shapes again and retry.');
+  if(list.length!==selected.length||list.some((o,i)=>o!==selected[i]||!objects.includes(o)))throw Error('Selection changed. Select the shapes again and retry.');
   const o=buildGroup(inputs,kind);
-  if(changing){if(!Object.values(groupLabels).some(label=>list[0].userData.name===label+' group'))o.userData.name=list[0].userData.name;o.userData.hole=preserveHole;appearance(o)}
+  if(changing){o.userData.name=list[0].userData.name;o.userData.autoGroupName=list[0].userData.autoGroupName;o.userData.hole=preserveHole;appearance(o)}
+  else o.userData.name=uniqueGroupName(o.userData.name,new Set(objects.filter(part=>!list.includes(part)).map(part=>part.userData.name)));
   checkpoint();select([]);list.forEach(old=>{scene.remove(old);objects.splice(objects.indexOf(old),1);disposeModel(old)});scene.add(o);objects.push(o);select([o]);persist();
   groupMessage(kind==='bundle'?'Bundled. Parts and hole markers are preserved.':kind==='intersection'?'Intersection created from the shared volume.':'Union created. Solid parts fused and holes subtracted.');
  }catch(e){console.error(e);groupMessage(e.message+' Your original shapes are unchanged.',true)}finally{inputs.forEach(disposeModel);combining=false;updateGroupUI()}
@@ -741,16 +806,33 @@ function drawDimension(view,first,target,finished){
   label.style.left=Math.max(3,Math.min(w-label.offsetWidth-3,pos.x+10))+'px';
   label.style.top=Math.max(3,Math.min(h-label.offsetHeight-3,pos.y-label.offsetHeight-8))+'px';
 }
-function toggleMeasure(force){measuring=force??!measuring;$('measure').classList.toggle('active',measuring);transform.enabled=!measuring;transform.getHelper().visible=!measuring;renderer.domElement.style.cursor=measuring?'crosshair':'default';$('modeHint').textContent=measuring?'Click two points for each measurement. Shift locks an axis. Esc clears the measurements.':'Shift + click to select multiple · Combine solids and holes';if(!measuring)clearTape()}
+function updateViewportHint(){
+ $('emptyScene').hidden=!!objects.length||measuring;
+ $('modeHint').hidden=!measuring;
+}
+function toggleMeasure(force){
+ measuring=force??!measuring;
+ for(const id of ['measure','viewportMeasure']){
+  $(id).classList.toggle('active',measuring);
+  $(id).setAttribute('aria-pressed',String(measuring));
+ }
+ transform.enabled=!measuring;
+ transform.getHelper().visible=!measuring;
+ renderer.domElement.style.cursor=measuring?'crosshair':'default';
+ $('modeHint').textContent=measuring?'Click two points for each measurement. Shift locks an axis. Esc clears the measurements.':'';
+ updateViewportHint();positionSelectionTool();
+ if(!measuring)clearTape();
+}
 function resize(){const w=viewport.clientWidth,h=viewport.clientHeight;renderer.setSize(w,h);perspective.aspect=w/h;perspective.updateProjectionMatrix();const scale=120;ortho.left=-scale*w/h;ortho.right=scale*w/h;ortho.top=scale;ortho.bottom=-scale;ortho.updateProjectionMatrix()};new ResizeObserver(resize).observe(viewport);
 function view(dir){const target=orbit.target.clone(),distance=Math.max(80,camera.position.distanceTo(target));camera.position.copy(target).add(new T.Vector3(...dir).normalize().multiplyScalar(distance));orbit.update()}
 function fit(){const b=new T.Box3();(selected.length?selected:objects.filter(o=>o.visible)).forEach(o=>b.union(new T.Box3().setFromObject(o)));if(b.isEmpty()){orbit.target.set(0,0,0);camera.position.set(220,-270,230)}else{const s=b.getSize(new T.Vector3()).length();const direction=camera.position.clone().sub(orbit.target).normalize();b.getCenter(orbit.target);camera.position.copy(orbit.target).addScaledVector(direction,Math.max(45,s*1.7));if(camera===ortho){ortho.zoom=180/Math.max(30,s);ortho.updateProjectionMatrix()}}orbit.update()}
-function mode(m){unifiedControls.setEnabled(m==='all');transform.setMode(m==='all'?'translate':m);updateBoxes();studioUI?.setMode(m);for(const [id,val] of [['move','translate'],['rotate','rotate'],['scale','scale']])$(id).classList.toggle('active',m===val)}
-$('move').onclick=()=>mode('translate');$('rotate').onclick=()=>mode('rotate');$('scale').onclick=()=>mode('scale');$('undo').onclick=undo;$('redo').onclick=redo;$('duplicate').onclick=duplicate;$('delete').onclick=remove;$('inspectorUngroup').onclick=separate;$('drop').onclick=drop;$('center').onclick=()=>mutate(()=>{const b=new T.Box3();selected.forEach(o=>b.union(new T.Box3().setFromObject(o)));const c=b.getCenter(new T.Vector3());pivot.position.x-=c.x;pivot.position.y-=c.y});$('hole').onclick=()=>mutate(()=>selected.forEach(o=>{o.userData.hole=true;appearance(o)}));$('solid').onclick=()=>mutate(()=>selected.forEach(o=>{o.userData.hole=false;appearance(o)}));$('color').onchange=e=>mutate(()=>selected.forEach(o=>{o.traverse(m=>m.userData.color=e.target.value);appearance(o)}));$('objectName').onchange=e=>mutate(()=>{if(selected.length===1)selected[0].userData.name=e.target.value||'Shape'});$('showall').onclick=()=>{checkpoint();objects.forEach(o=>o.visible=true);renderList();persist()};$('selectall').onclick=()=>select(objects.filter(o=>o.visible));$('measure').onclick=()=>toggleMeasure();$('export').onclick=exportSTL;$('grid').onchange=e=>{settings.gridVisible=e.target.checked;workplaneGrid.setVisible(e.target.checked);updateGridLabel();persist()};$('snap').onchange=e=>{settings.snapMm=+e.target.value;transform.setTranslationSnap(settings.snapMm||null);persist()};$('home').onclick=homeView;$('fit').onclick=fit;document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>view({top:[0,-.001,1],front:[0,-1,0],right:[1,0,0]}[b.dataset.view]));$('zoomIn').onclick=()=>zoom(.8);$('zoomOut').onclick=()=>zoom(1.25);function zoom(f){if(camera===ortho){camera.zoom/=f;camera.updateProjectionMatrix()}else camera.position.sub(orbit.target).multiplyScalar(f).add(orbit.target)}
+function mode(m){if(measuring)toggleMeasure(false);unifiedControls.setEnabled(m==='all');transform.setMode(m==='all'?'translate':m);updateBoxes();studioUI?.setMode(m);for(const [id,val] of [['move','translate'],['rotate','rotate'],['scale','scale']])$(id).classList.toggle('active',m===val)}
+$('move').onclick=()=>mode('translate');$('rotate').onclick=()=>mode('rotate');$('scale').onclick=()=>mode('scale');$('undo').onclick=undo;$('redo').onclick=redo;$('duplicate').onclick=duplicate;$('delete').onclick=remove;$('inspectorUngroup').onclick=separate;$('drop').onclick=drop;$('center').onclick=()=>mutate(()=>{const b=new T.Box3();selected.forEach(o=>b.union(new T.Box3().setFromObject(o)));const c=b.getCenter(new T.Vector3());pivot.position.x-=c.x;pivot.position.y-=c.y});$('hole').onclick=()=>mutate(()=>selected.forEach(o=>{o.userData.hole=true;appearance(o)}));$('solid').onclick=()=>mutate(()=>selected.forEach(o=>{o.userData.hole=false;appearance(o)}));$('color').onchange=e=>mutate(()=>selected.forEach(o=>{o.traverse(m=>m.userData.color=e.target.value);appearance(o)}));$('objectName').onchange=e=>mutate(()=>{if(selected.length===1){selected[0].userData.name=e.target.value.trim()||'Shape';if(selected[0].userData.sources)selected[0].userData.autoGroupName=false}});$('showall').onclick=()=>{checkpoint();objects.forEach(o=>o.visible=true);renderList();persist()};$('selectall').onclick=()=>select(objects.filter(o=>o.visible));$('measure').onclick=$('viewportMeasure').onclick=()=>toggleMeasure();$('browseShapes').onclick=()=>studioUI?.browseShapes();$('export').onclick=exportSTL;$('grid').onchange=e=>{settings.gridVisible=e.target.checked;workplaneGrid.setVisible(e.target.checked);updateGridLabel();persist()};$('snap').onchange=e=>{settings.snapMm=+e.target.value;transform.setTranslationSnap(settings.snapMm||null);persist()};$('home').onclick=homeView;$('fit').onclick=fit;document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>view({top:[0,-.001,1],front:[0,-1,0],right:[1,0,0]}[b.dataset.view]));$('zoomIn').onclick=()=>zoom(.8);$('zoomOut').onclick=()=>zoom(1.25);function zoom(f){if(camera===ortho){camera.zoom/=f;camera.updateProjectionMatrix()}else camera.position.sub(orbit.target).multiplyScalar(f).add(orbit.target)}
 $('projection').onclick=()=>{const old=camera;camera=camera===perspective?ortho:perspective;camera.position.copy(old.position);camera.quaternion.copy(old.quaternion);orbit.object=camera;transform.camera=camera;$('projection').textContent=camera===ortho?'Perspective':'Ortho';$('projection').classList.toggle('active',camera===ortho);resize();orbit.update()};$('help').onclick=()=>$('guide').showModal();$('closeGuide').onclick=()=>$('guide').close();
 function hideSelection(){if(!selected.length)return;checkpoint();const list=[...selected];select([]);list.forEach(o=>o.visible=false);renderList();persist()}
 function editableFocus(){const el=document.activeElement;return el.matches('input:not([type=checkbox]):not([type=radio]),select,textarea')||el.isContentEditable||$('guide').open||$('workspaceDialog').open||$('generatorDialog').open||$('projectsDialog').open||projectLibrary?.busy||transform.dragging}
 function handleShortcut(e){
+  if(e.key==='Escape'&&$('navigationHelp').open){$('navigationHelp').open=false;$('navigationHelp').querySelector('summary').focus();return}
   if($('stlExportDialog').open)return;
   if($('shareDialog').open)return;
   if(e.key==="Escape" && $("chamferCard").open){closeChamfer();return}
@@ -796,7 +878,11 @@ function syncWorkspaceUI(){
  for(const value of options){const option=document.createElement('option');option.value=toMillimeters(value,settings.units);option.textContent=value===0?'Off':value;$('snap').append(option)}
  if(!Array.from($('snap').options).some(o=>Math.abs(+o.value-settings.snapMm)<1e-8)){const option=document.createElement('option');option.value=settings.snapMm;option.textContent=formatted(settings.snapMm);$('snap').append(option)}
  const matching=Array.from($('snap').options).find(o=>Math.abs(+o.value-settings.snapMm)<1e-8);$('snap').value=matching?.value||'0';transform.setTranslationSnap(settings.snapMm||null);
- for(const id of ['dims','pos'])for(const a of axes)$(id+a).step=settings.units==='in'?.001:.1;
+ for(const axis of axes){
+  $('pos'+axis).step=settings.units==='in'?.001:.1;
+  $('dims'+axis).min=formatted(minDimensionMm);
+  $('dims'+axis).max=formatted(maxDimensionMm);
+ }
  setMeshPreview(objects,settings.meshView);if(measuring)drawTape();
 }
 $('units').onchange=e=>{document.activeElement.blur();checkpoint();settings.units=e.target.value;rebuildWorkplane();syncWorkspaceUI();updateInspector();persist();toast('Dimensions are now shown in '+(settings.units==='in'?'inches':'millimeters')+'. Physical model size is unchanged.')};
@@ -806,15 +892,31 @@ $('workspaceCancel').onclick=()=>$('workspaceDialog').close();
 $('workspaceDefault').onclick=()=>{$('printerPreset').value='bambu-p1p';updatePrinterInfo();$('planeWidth').value=formatted(256);$('planeDepth').value=formatted(256)};
 $('workspaceApply').onclick=()=>{try{const next=normalizeSettings({...settings,widthMm:getPrinterPreset($('printerPreset').value)?.widthMm??millimeters($('planeWidth').value),depthMm:getPrinterPreset($('printerPreset').value)?.depthMm??millimeters($('planeDepth').value),defaultSegments:checkedSegments($('defaultSegments').value),printerId:$('printerPreset').value,buildHeightMm:getPrinterPreset($('printerPreset').value)?.heightMm||null});checkpoint();settings=next;rebuildWorkplane();syncWorkspaceUI();updateInspector();homeView();$('workspaceDialog').close();persist();toast('Workplane updated. Objects keep their size and position.')}catch(e){$('workspaceError').textContent=e.message}};
 
-function updateCurveUI(){const values=selected.flatMap(curveSegments);$('curvePanel').hidden=!values.length;const unique=[...new Set(values)];$('curveSummary').textContent=values.length+' curved part'+(values.length===1?'':'s')+' · '+(unique.length===1?unique[0]+' segments':unique.join(', ')+' segments (mixed)');if(document.activeElement!==$('curveResolution')){$('curveResolution').value=unique.length===1?unique[0]:settings.defaultSegments}$('applyResolution').disabled=editingResolution||combining}
+function updateCurveUI(force=false){const values=selected.flatMap(curveSegments);$('curvePanel').hidden=!values.length;const unique=[...new Set(values)];$('curveSummary').textContent=values.length+' curved part'+(values.length===1?'':'s')+' · '+(unique.length===1?unique[0]+' segments':unique.join(', ')+' segments (mixed)');if(force||document.activeElement!==$('curveResolution')){$('curveResolution').value=unique.length===1?unique[0]:settings.defaultSegments}const busy=editingResolution||combining;
+ $('applyResolution').disabled=busy;
+ document.querySelectorAll('[data-resolution]').forEach(button=>button.disabled=busy);
+}
 async function applyResolution(){
- if(combining||editingResolution||!selected.length)return;let segments;try{segments=checkedSegments($('curveResolution').value)}catch(e){$('curveFeedback').textContent=e.message;return}
- const list=[...selected],replacements=[];editingResolution=true;updateCurveUI();$('curveFeedback').textContent='Rebuilding curved parts…';await new Promise(r=>setTimeout(r,30));
+ if(combining||editingResolution||!selected.length)return;
+ let segments;
+ try{segments=checkedSegments($('curveResolution').value)}
+ catch(e){$('curveFeedback').textContent=e.message;return}
+ const list=[...selected],replacements=[],revision=selectionRevision,wasOpen=$('curvePanel').open;
+ editingResolution=true;updateCurveUI();$('curveFeedback').textContent='Rebuilding curved parts…';
  try{
-  await ensureGenerators();for(const o of list)replacements.push(retessellate(o,segments));
-  if(list.some(o=>!objects.includes(o)))throw Error('Selection changed. Select your shapes again.');
-  checkpoint();select([]);list.forEach(o=>{scene.remove(o);objects.splice(objects.indexOf(o),1);disposeModel(o)});replacements.forEach(o=>{scene.add(o);objects.push(o)});select(replacements);persist();$('curveFeedback').textContent='Updated to '+segments+' segments. This same mesh will be exported to STL.';toast('Curve resolution updated to '+segments+' segments.');
- }catch(e){replacements.forEach(disposeModel);$('curveFeedback').textContent=e.message+' Originals are unchanged.'}finally{editingResolution=false;updateCurveUI()}
+  await new Promise(resolve=>setTimeout(resolve,30));
+  await ensureGenerators();
+  if(revision!==selectionRevision)return;
+  for(const o of list)replacements.push(retessellate(o,segments));
+  checkpoint();select([]);
+  list.forEach(o=>{scene.remove(o);objects.splice(objects.indexOf(o),1);disposeModel(o)});
+  replacements.forEach(o=>{scene.add(o);objects.push(o)});
+  select(replacements);$('curvePanel').open=wasOpen;persist();
+  toast('Curve resolution updated to '+segments+' segments.');
+ }catch(e){
+  replacements.filter(o=>!objects.includes(o)).forEach(disposeModel);
+  if(revision===selectionRevision)$('curveFeedback').textContent=e.message+' Originals are unchanged.';
+ }finally{editingResolution=false;updateCurveUI()}
 }
 $('applyResolution').onclick=applyResolution;document.querySelectorAll('[data-resolution]').forEach(b=>b.onclick=()=>{$('curveResolution').value=b.dataset.resolution;applyResolution()});
 
@@ -887,7 +989,14 @@ const transformToolbar=setupTransformToolbar(viewport,$('selectionTool'));
 const unifiedControls=setupUnifiedControls({viewport,scene,controls:transform,getCamera:()=>camera,isAvailable:()=>selected.length===1&&!measuring&&!inspectorHasFocus()&&document.body.dataset.mobilePage!=='inspector'});
 const inspectorPreview=setupInspectorPreview({scene,objects:()=>objects,pick:pickObject,helper:transform.getHelper()});
 studioUI=setupStudioUI({onMobilePage:page=>inspectorPreview.setActive(page==='inspector'),onAlign:align,onMode:mode,onTheme:theme=>{scene.background.set(theme.canvas);floor.material.color.set(theme.floor)}});studioUI.setMode('translate');studioUI.selection(0);
-function positionSelectionTool(){if(selected.length!==1){$('selectionTool').hidden=true;return;}const bounds=new T.Box3();selected.forEach(o=>bounds.union(new T.Box3().setFromObject(o)));const point=bounds.getCenter(new T.Vector3());point.z=bounds.max.z;point.project(camera);$('selectionTool').hidden=measuring||transform.dragging;transformToolbar.update()}
+function positionSelectionTool(){
+ const toolbar=$('selectionTool'),single=selected.length===1;
+ const focused=inspectorHasFocus()&&!measuring;
+ $('selectionModes').hidden=!single||focused;
+ toolbar.classList.toggle('measure-only',!single||focused);
+ toolbar.hidden=transform.dragging;
+ transformToolbar.update(!single||focused);
+}
 smartSnapping=new SmartTransformSnapping({controls:transform,pivot,scene,viewport,getSelected:()=>selected,getObjects:()=>objects,getCamera:()=>camera,getSettings:()=>settings,getLockRatio:()=>$('lockRatio').checked,onChange:()=>{updateBoxes();updateInspector()},format:formatted});
 setupSharing();rebuildWorkplane();syncWorkspaceUI();homeView();init();updateHistory();resize();orbit.update();function animate(){requestAnimationFrame(animate);orbit.update();drawEdgeHandles();if(workplaneGrid.update(camera,orbit.target,viewport.clientHeight))updateGridLabel();boxes.forEach(b=>b.update());positionSelectionTool();studioUI.updateAlignment(camera.quaternion);if(measuring)drawTape();unifiedControls.update();const hideTransforms=inspectorHasFocus()||unifiedControls.active,helper=transform.getHelper(),helperParent=helper.parent;if(hideTransforms)helper.removeFromParent();try{renderer.render(scene,camera)}finally{if(hideTransforms&&helperParent)helperParent.add(helper)}unifiedControls.withoutGlyphs(()=>inspectorPreview.update());handleValues.update(camera,selected.length===1&&!measuring&&!hideTransforms,$('selectionTool'),unifiedControls.labels)}animate();
 // Public local diagnostics for offline smoke tests; no network calls.
