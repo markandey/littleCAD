@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';import fs from 'node:fs';import vm from 'node:vm';
+import {imageDefaults} from './src/image-geometry.mjs';
 const origin='https://formforge.test/littleCAD/',source=fs.readFileSync('dist/sw.js','utf8');
 const html=fs.readFileSync('dist/index.html','utf8');
 const appFile=html.match(/src="\.\/(app-[a-f0-9]{16}\.js)"/)[1];
@@ -34,5 +35,20 @@ assert.equal(await response.text(),html);
 assert.equal(cancelled,true);
 assert.ok(html.length<200_000);
 assert.ok(html.includes('id="retryStartup"'));
+// Check the shipped worker on engines that predate Uint8Array.fromBase64.
+let reply;
+const workerScope=vm.createContext({
+ WebAssembly,URL,TextEncoder,TextDecoder,performance,console,setTimeout,clearTimeout,
+ WorkerGlobalScope:class{},location:{href:origin+workerFile},postMessage:message=>{reply=message},
+});
+vm.runInContext('self=globalThis; Uint8Array.fromBase64=undefined;',workerScope);
+vm.runInContext(fs.readFileSync('dist/'+workerFile,'utf8'),workerScope);
+const pixels=Array.from({length:144},(_,i)=>{const shade=(i%12)*23;return [shade,shade,shade,255]}).flat();
+const rgba=vm.runInContext('Uint8ClampedArray',workerScope).from(pixels);
+for(const mode of ['standard','hilbert','lithophane','relief','halftone','pixel']){
+ await workerScope.onmessage({data:{id:mode,image:{width:12,height:12,rgba},params:{...imageDefaults,mode,base:1.2}}});
+ assert.equal(reply.id,mode);
+ assert.ok(reply.result?.stats.volume>0,reply.error);
+}
 const manifest=JSON.parse(fs.readFileSync('dist/manifest.webmanifest'));assert.equal(manifest.display,'standalone');assert.equal(manifest.start_url,'./');assert.equal(manifest.scope,'./');for(const icon of manifest.icons){const data=fs.readFileSync('dist/'+icon.src);const size=Number(icon.sizes.split('x')[0]);assert.equal(data.readUInt32BE(16),size);assert.equal(data.readUInt32BE(20),size)}assert.ok(manifest.icons.some(i=>i.purpose==='maskable'));assert.ok(!html.includes('Download offline app'));assert.ok(!html.includes('id="offline"'));assert.ok(html.includes('rel="manifest"'));assert.ok(html.includes('id="offlineNote"'));
-console.log('PWA checks passed: stalled HTML recovery, subpath scripts, successful offline shell/assets, offline index navigation, readiness, private sign-in rejection, atomic failed installs, scoped cleanup, manifest/icons, and no offline download button.');
+console.log('PWA checks passed: stalled HTML recovery, subpath scripts, older-browser image worker, successful offline shell/assets, offline index navigation, readiness, private sign-in rejection, atomic failed installs, scoped cleanup, manifest/icons, and no offline download button.');

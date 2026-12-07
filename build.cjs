@@ -1,7 +1,7 @@
 const esbuild=require('esbuild'),fs=require('fs'),path=require('path'),crypto=require('crypto');
 
 const bundleOptions={
- bundle:true,platform:'browser',loader:{'.wasm':'binary','.woff':'binary'},
+ bundle:true,platform:'browser',target:'es2022',loader:{'.wasm':'binary','.woff':'binary'},
  external:['node:*'],minify:true,format:'iife',write:false,legalComments:'inline',
 };
 function buildAsset(name,entry,defines={}){
