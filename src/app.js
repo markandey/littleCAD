@@ -980,3 +980,5 @@ splitUI=setupSplitJoin({
  onRestore(o){const original=originalSplit(o);if(!original)return;const restored=deserializeObject(original),family=splitFamily(o);checkpoint();select([]);for(const p of family){scene.remove(p);objects.splice(objects.indexOf(p),1);disposeModel(p)}scene.add(restored);objects.push(restored);select([restored]);persist();fit();toast('Original solid restored. Undo restores the split pieces.')}
 });
 splitUI.update();
+
+document.getElementById('startupNotice')?.remove();

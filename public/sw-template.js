@@ -2,20 +2,30 @@
 const CACHE='formforge-pwa-__CACHE_VERSION__';
 const PREFIX='formforge-pwa-';
 const ROOT=new URL('./',self.registration.scope).href;
-const ASSETS=['manifest.webmanifest','icons/icon-192.png','icons/icon-512.png','icons/maskable-512.png','icons/apple-touch-icon.png','icons/favicon.svg'].map(path=>new URL(path,ROOT).href);
+const APP='__APP_FILE__';
+const ASSETS=[APP,'__IMAGE_WORKER_FILE__','manifest.webmanifest','icons/icon-192.png','icons/icon-512.png','icons/maskable-512.png','icons/apple-touch-icon.png','icons/favicon.svg'].map(path=>new URL(path,ROOT).href);
 const SHELL_MARKER='<meta name="application-name" content="littleCAD">';
-async function isShell(response){return response.ok&&!response.redirected&&(response.headers.get('content-type')||'').includes('text/html')&&(await response.clone().text()).includes(SHELL_MARKER)}
+async function isShell(response){return response.ok&&!response.redirected&&(response.headers.get('content-type')||'').includes('text/html')&&hasAppScript(await response.clone().text())}
+function hasAppScript(html){return html.includes(SHELL_MARKER)&&html.includes('src="./'+APP+'"')}
 async function isAsset(response,url){
  if(!response.ok||response.redirected)return false;
  if(url.endsWith('.webmanifest')){try{return (await response.clone().json()).short_name==='littleCAD'}catch{return false}}
- return (response.headers.get('content-type')||'').startsWith('image/');
+ const type=response.headers.get('content-type')||'';
+ return url.endsWith('.js')?/^(?:text|application)\/(?:java|ecma)script\b/i.test(type):type.startsWith('image/');
 }
 self.addEventListener('install',event=>event.waitUntil((async()=>{
  try{
   const cache=await caches.open(CACHE),shell=await fetch(ROOT,{cache:'reload',credentials:'same-origin'});
   if(!await isShell(shell))throw Error('The design app must load successfully online before offline setup.');
   await cache.put(ROOT,shell);
-  for(const url of ASSETS){const response=await fetch(url,{cache:'reload',credentials:'same-origin'});if(!await isAsset(response,url))throw Error('An app asset is not available yet.');await cache.put(url,response)}
+  await Promise.allSettled(ASSETS.map(async url=>{
+   const response=await fetch(url,{cache:'reload',credentials:'same-origin'});
+   if(!await isAsset(response,url))throw Error('An app asset is not available yet.');
+   await cache.put(url,response);
+  })).then(results=>{
+   const failed=results.find(result=>result.status==='rejected');
+   if(failed)throw failed.reason;
+  });
   await self.skipWaiting();
  }catch(error){await caches.delete(CACHE);throw error}
 })()));
@@ -24,14 +34,29 @@ self.addEventListener('activate',event=>event.waitUntil((async()=>{
  await self.clients.claim();
 })()));
 async function navigate(request){
+ const controller=new AbortController();
+ let timer;
  try{
-  // Installation owns the versioned offline copy. Stream online navigations
-  // directly, including sign-in responses, without waiting on storage.
-  const controller=new AbortController();
-  const timer=setTimeout(()=>controller.abort(),4000);
-  try{return await fetch(request,{signal:controller.signal})}
-  finally{clearTimeout(timer)}
- }catch(error){const cache=await caches.open(CACHE),shell=await cache.match(ROOT);if(shell)return shell;return new Response('littleCAD needs one successful online visit before it can open offline.',{status:503,headers:{'Content-Type':'text/plain; charset=utf-8'}})}
+  const deadline=new Promise((_,reject)=>{
+   timer=setTimeout(()=>{
+    controller.abort();
+    reject(Error('The app shell did not finish downloading.'));
+   },4000);
+  });
+  const online=(async()=>{
+   const response=await fetch(request,{signal:controller.signal});
+   // A successful response can send headers and then stall mid-download.
+   if(response.ok&&!response.redirected&&(response.headers.get('content-type')||'').includes('text/html')){
+    await response.clone().arrayBuffer();
+   }
+   return response;
+  })();
+  return await Promise.race([online,deadline]);
+ }catch(error){
+  const cache=await caches.open(CACHE),shell=await cache.match(ROOT);
+  if(shell)return shell;
+  return new Response('littleCAD needs one successful online visit before it can open offline.',{status:503,headers:{'Content-Type':'text/plain; charset=utf-8'}});
+ }finally{clearTimeout(timer)}
 }
 self.addEventListener('fetch',event=>{
  const request=event.request,url=new URL(request.url);
