@@ -535,13 +535,14 @@ body:has(#rightPanel:focus-within) #unifiedHandles{display:none}
 #emptyScene::before {
  content:"";
  position:absolute;
- left:-19px;
+ left:-8px;
  top:50%;
- width:19px;
- height:24px;
- background:var(--accent);
- clip-path:polygon(0 50%,100% 0,100% 100%);
- transform:translateY(-50%);
+ width:14px;
+ height:14px;
+ background:inherit;
+ border-bottom:inherit;
+ border-left:inherit;
+ transform:translateY(-50%) rotate(45deg);
 }
 .layout.left-collapsed #emptyScene {top:112px;left:58px;max-width:calc(100% - 76px)}
 .empty-scene-mobile {display:none}
@@ -554,12 +555,9 @@ body:has(#rightPanel:focus-within) #unifiedHandles{display:none}
  }
  #emptyScene::before {
   top:auto;
-  bottom:-14px;
+  bottom:-8px;
   left:32px;
-  width:24px;
-  height:14px;
-  clip-path:polygon(0 0,100% 0,50% 100%);
-  transform:none;
+  transform:rotate(-45deg);
  }
  .empty-scene-desktop {display:none}
  .empty-scene-mobile {display:inline}
