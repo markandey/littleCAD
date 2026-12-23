@@ -518,9 +518,10 @@ body:has(#rightPanel:focus-within) #unifiedHandles{display:none}
 #emptyScene {
  position:absolute;
  z-index:4;
- top:112px;
- left:20px;
- max-width:calc(100% - 40px);
+ /* Leave a clear lane beneath the Shape Library toggle. */
+ top:164px;
+ left:24px;
+ max-width:calc(100% - 48px);
  padding:14px 18px;
  border:1px solid var(--line);
  border-radius:10px;
@@ -534,16 +535,15 @@ body:has(#rightPanel:focus-within) #unifiedHandles{display:none}
 #emptyScene::before {
  content:"";
  position:absolute;
- left:-8px;
+ left:-19px;
  top:50%;
- width:14px;
- height:14px;
- background:inherit;
- border-bottom:inherit;
- border-left:inherit;
- transform:translateY(-50%) rotate(45deg);
+ width:19px;
+ height:24px;
+ background:var(--accent);
+ clip-path:polygon(0 50%,100% 0,100% 100%);
+ transform:translateY(-50%);
 }
-.layout.left-collapsed #emptyScene {left:58px;max-width:calc(100% - 76px)}
+.layout.left-collapsed #emptyScene {top:112px;left:58px;max-width:calc(100% - 76px)}
 .empty-scene-mobile {display:none}
 @media(max-width:600px) {
  .layout.left-collapsed #emptyScene, #emptyScene {
@@ -554,9 +554,12 @@ body:has(#rightPanel:focus-within) #unifiedHandles{display:none}
  }
  #emptyScene::before {
   top:auto;
-  bottom:-8px;
+  bottom:-14px;
   left:32px;
-  transform:rotate(-45deg);
+  width:24px;
+  height:14px;
+  clip-path:polygon(0 0,100% 0,50% 100%);
+  transform:none;
  }
  .empty-scene-desktop {display:none}
  .empty-scene-mobile {display:inline}
